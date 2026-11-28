@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Campus Guide</title>
+    
+    <!-- CSS Design System -->
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/auth.css">
+    
+    <!-- Phosphor Icons (Official JS) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="auth-page cyber-grid-bg">
+
+    <!-- Toast Notification Area -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Back to Home -->
+    <a href="../index.html" class="back-home-link">
+        <i class="ph-bold ph-arrow-left"></i> Back to Homepage
+    </a>
+
+    <!-- Auth Card -->
+    <div class="auth-container" id="auth-card" style="max-width: 600px;">
+        
+        <!-- Header -->
+        <div class="auth-header" style="margin-bottom: 2rem;">
+            <a href="../index.html" class="logo" style="justify-content: center; margin-bottom: 1rem;">
+                <i class="ph-bold ph-graduation-cap logo-accent"></i>
+                Campus<span class="logo-accent">Guide</span>
+            </a>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: ROLE SELECTION CARDS               -->
+        <!-- ========================================== -->
+        <div id="role-selection-view">
+            <h1 class="auth-title" style="text-align: center;">Join Campus Guide</h1>
+            <p class="auth-subtitle" style="text-align: center; margin-bottom: 2rem;">Select your role to begin onboarding</p>
+            
+            <div class="role-cards-grid">
+                
+                <!-- College Card -->
+                <div class="role-card" data-role="college">
+                    <div class="role-icon-wrapper">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                            <path d="M9 22v-4h6v4"></path>
+                            <path d="M8 6h.01"></path>
+                            <path d="M16 6h.01"></path>
+                            <path d="M12 6h.01"></path>
+                            <path d="M12 10h.01"></path>
+                            <path d="M12 14h.01"></path>
+                            <path d="M16 10h.01"></path>
+                            <path d="M16 14h.01"></path>
+                            <path d="M8 10h.01"></path>
+                            <path d="M8 14h.01"></path>
+                        </svg>
+                    </div>
+                    <h3>College</h3>
+                    <p>Register your institution</p>
+                </div>
+
+                <!-- Coordinator Card -->
+                <div class="role-card" data-role="coordinator">
+                    <div class="role-icon-wrapper">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="8.5" cy="7" r="4"></circle>
+                            <polyline points="17 11 19 13 23 9"></polyline>
+                        </svg>
+                    </div>
+                    <h3>Faculty</h3>
+                    <p>Manage college events</p>
+                </div>
+
+                <!-- Student Card -->
+                <div class="role-card" data-role="student">
+                    <div class="role-icon-wrapper">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <h3>Student</h3>
+                    <p>Join your campus hub</p>
+                </div>
+
+            </div>
+            
+            <div class="auth-footer" style="margin-top: 2rem; text-align: center;">
+                Already registered? <a href="login.html" style="font-weight: 700;">Sign In</a>
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: REGISTRATION FORM                  -->
+        <!-- ========================================== -->
+        <div id="registration-form-view" style="display: none;">
+            
+            <button type="button" id="back-to-roles-btn" class="btn btn-ghost" style="padding: 0.5rem; margin-bottom: 1.5rem;">
+                <i class="ph-bold ph-arrow-left"></i> Back to Roles
+            </button>
+
+            <h1 class="auth-title" id="form-role-title">Create Account</h1>
+            
+            <form class="auth-body" id="register-form" autocomplete="off" style="margin-top: 1.5rem;">
+                <input type="hidden" id="register-role" value="">
+
+                <!-- ================== PERSON (STUDENT/COORDINATOR) FIELDS ================== -->
+                <div id="fields-person" style="display: none;">
+                    
+                    <div class="form-row-2col">
+                        <div class="form-group">
+                            <label class="form-label" for="reg-person-first-name">First Name</label>
+                            <div class="input-wrapper">
+                                <i class="ph-bold ph-user input-icon"></i>
+                                <input type="text" id="reg-person-first-name" class="form-input" placeholder="First Name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="reg-person-last-name">Last Name</label>
+                            <div class="input-wrapper">
+                                <i class="ph-bold ph-user input-icon"></i>
+                                <input type="text" id="reg-person-last-name" class="form-input" placeholder="Last Name">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DROPDOWN for College Code -->
+                    <div class="form-group">
+                        <label class="form-label" for="reg-person-college-code">Select Your College</label>
+                        <div class="input-wrapper">
+                            <i class="ph-bold ph-buildings input-icon"></i>
+                            <select id="reg-person-college-code" class="form-input" style="appearance: none; cursor: pointer; padding-right: 2rem;">
+                                <option value="" disabled selected>Loading available colleges...</option>
+                            </select>
+                            <i class="ph-bold ph-caret-down" style="position: absolute; right: var(--space-3); color: var(--color-text-muted); pointer-events: none;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== COLLEGE FIELDS ================== -->
+                <div id="fields-college" style="display: none;">
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="reg-college-name">Official College Name</label>
+                        <div class="input-wrapper">
+                            <i class="ph-bold ph-buildings input-icon"></i>
+                            <input type="text" id="reg-college-name" class="form-input" placeholder="e.g. Ramrao Adik Institute of Technology">
+                        </div>
+                    </div>
+
+                    <!-- TEXT INPUT for College Code -->
+                    <div class="form-group">
+                        <label class="form-label" for="reg-college-code-input">Define College Code (Caps, no space)</label>
+                        <div class="input-wrapper">
+                            <i class="ph-bold ph-tag input-icon"></i>
+                            <input type="text" id="reg-college-code-input" class="form-input" placeholder="e.g. RAIT" maxlength="20" style="text-transform: uppercase;">
+                        </div>
+                        <span style="font-size:0.75rem; color: var(--color-text-muted); margin-top: 4px;">
+                            This unique code will be used by students/faculty to select your college.
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="reg-college-location">Location (City, State)</label>
+                        <div class="input-wrapper">
+                            <i class="ph-bold ph-map-pin input-icon"></i>
+                            <input type="text" id="reg-college-location" class="form-input" placeholder="e.g. Mumbai, Maharashtra">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="reg-college-desc">Description (Optional)</label>
+                        <div class="input-wrapper">
+                            <i class="ph-bold ph-article input-icon"></i>
+                            <input type="text" id="reg-college-desc" class="form-input" placeholder="Brief description of the institute">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== COMMON FIELDS ================== -->
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="ph-bold ph-envelope input-icon"></i>
+                        <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="reg-password">Password (Min 8 Characters)</label>
+                    <div class="input-wrapper">
+                        <i class="ph-bold ph-lock-key input-icon"></i>
+                        <input type="password" id="reg-password" class="form-input" placeholder="At least 8 characters" required minlength="8">
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary" id="register-submit-btn" style="width: 100%; padding: var(--space-3); margin-top: var(--space-3);">
+                    <span>Submit</span>
+                    <i class="ph-bold ph-arrow-right"></i>
+                </button>
+            </form>
+            
+            <div class="auth-footer" style="margin-top: 2rem; text-align: center;">
+                Already registered? <a href="login.html" style="font-weight: 700;">Sign In</a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script type="module" src="../js/pages/auth.js"></script>
+</body>
+</html>

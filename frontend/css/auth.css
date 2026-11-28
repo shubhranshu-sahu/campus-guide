@@ -1,0 +1,251 @@
+/* 
+ * AUTHENTICATION PAGES (Login & Register)
+ * Theme: Dark Cyber / Sharp Brutalist
+ */
+
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: var(--space-6) var(--space-4);
+    position: relative;
+    background-color: var(--color-bg-primary);
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 480px;
+    background-color: #0e0e0e;
+    border: 2px solid var(--color-border);
+    box-shadow: 10px 10px 0px rgba(138, 43, 226, 0.35);
+    position: relative;
+    z-index: 10;
+}
+
+.auth-header {
+    padding: var(--space-5) var(--space-5) var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    text-align: center;
+    background-color: #121212;
+}
+
+.auth-header .logo {
+    justify-content: center;
+    margin-bottom: var(--space-3);
+}
+
+.auth-title {
+    font-size: 1.5rem;
+    margin-bottom: var(--space-1);
+}
+
+.auth-subtitle {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0;
+}
+
+/* Role Selection Cards */
+.role-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    padding: 0 2rem;
+}
+
+@media (max-width: 600px) {
+    .role-cards-grid {
+        grid-template-columns: 1fr;
+        padding: 0 1rem;
+    }
+}
+
+.role-card {
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.role-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-4px);
+    box-shadow: 4px 4px 0px rgba(138, 43, 226, 0.35);
+}
+
+.role-icon-wrapper {
+    font-size: 2.5rem;
+    color: var(--color-primary);
+    margin-bottom: 1rem;
+}
+
+.role-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.role-card p {
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+    line-height: 1.4;
+}
+
+/* Form Container */
+.auth-body {
+    padding: 0 var(--space-5) var(--space-5) var(--space-5);
+}
+
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-icon {
+    position: absolute;
+    left: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: 1.2rem;
+    pointer-events: none;
+}
+
+.input-wrapper .form-input {
+    padding-left: 2.8rem;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: var(--space-3);
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.password-toggle-btn:hover {
+    color: var(--color-text-primary);
+}
+
+/* Auth Actions */
+.auth-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-4);
+    font-size: 0.85rem;
+}
+
+.remember-me {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.remember-me input[type="checkbox"] {
+    accent-color: var(--color-primary);
+    width: 16px;
+    height: 16px;
+    border-radius: 0px;
+}
+
+.auth-footer {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border);
+    text-align: center;
+    background-color: #121212;
+    font-size: 0.85rem;
+}
+
+/* Back Link */
+.back-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Two-Column Form Grid */
+.form-row-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+}
+
+@media (max-width: 520px) {
+    .form-row-2col {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Autocomplete Dropdown Menu */
+.autocomplete-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.autocomplete-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background-color: #121212;
+    border: 2px solid var(--color-primary);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.8);
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.autocomplete-item {
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    transition: background-color 0.2s ease;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.active {
+    background-color: #1a1a24;
+}
+
+.autocomplete-item:last-child {
+    border-bottom: none;
+}
+
+.autocomplete-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.autocomplete-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-text-primary);
+}
+
+.autocomplete-meta {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+

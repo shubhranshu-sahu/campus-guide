@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Guide | Intelligent Multi-Tenant Knowledge Hub</title>
+    
+    <!-- CSS Design System -->
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/home.css">
+    
+    <!-- Phosphor Icons (Official JS) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body class="home-page cyber-grid-bg">
+
+    <!-- Custom Cursor Follower -->
+    <div class="custom-cursor-dot" id="cursor-dot"></div>
+    <div class="custom-cursor-follower" id="cursor-follower"></div>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">
+                <i class="ph-bold ph-graduation-cap logo-accent"></i>
+                Campus<span class="logo-accent">Guide</span>
+            </a>
+
+            <!-- Desktop Links -->
+            <div class="nav-links">
+                <a href="#features" class="nav-item">Features</a>
+                <a href="#how-it-works" class="nav-item">How It Works</a>
+                <a href="#architecture" class="nav-item">Architecture</a>
+            </div>
+
+            <!-- Desktop Actions -->
+            <div class="nav-actions">
+                <a href="pages/login.html" class="btn btn-ghost">Log In</a>
+                <a href="pages/register.html" class="btn btn-primary">Get Started</a>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-expanded="false" aria-label="Toggle Navigation">
+                <i class="ph-bold ph-list"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Nav Dropdown -->
+        <div class="mobile-nav hidden" id="mobile-nav">
+            <a href="#features" class="nav-item">Features</a>
+            <a href="#how-it-works" class="nav-item">How It Works</a>
+            <a href="#architecture" class="nav-item">Architecture</a>
+            <div class="nav-actions">
+                <a href="pages/login.html" class="btn btn-outline">Log In</a>
+                <a href="pages/register.html" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero container">
+            <div class="hero-grid">
+                <!-- Left: Hero Copy -->
+                <div class="hero-content">
+                    <div class="hero-tag">
+                        <span class="badge badge-purple">AI-Engineered</span>
+                        <span>Multi-Tenant Campus Hub</span>
+                    </div>
+                    <h1 class="hero-title">
+                        Navigate Your Campus Journey with <span>Intelligence.</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        The ultimate intelligent knowledge base for your college. Instantly search notices, event deadlines, and syllabus guidelines with our zero-hallucination, RAG-powered AI student assistant.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="pages/register.html" class="btn btn-primary hero-cta">
+                            Start Exploring <i class="ph-bold ph-arrow-right"></i>
+                        </a>
+                        <a href="#features" class="btn btn-outline hero-cta">
+                            Explore Features
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive Terminal Simulation -->
+                <div class="hero-visual">
+                    <div class="terminal-card" id="hero-terminal">
+                        <div class="terminal-header">
+                            <div class="terminal-dots">
+                                <span class="terminal-dot red"></span>
+                                <span class="terminal-dot yellow"></span>
+                                <span class="terminal-dot green"></span>
+                            </div>
+                            <span class="terminal-title">campus_guide_rag_agent.py</span>
+                            <span class="badge badge-accent" style="font-size:0.65rem; padding: 2px 6px;">QDRANT SYNC: LIVE</span>
+                        </div>
+                        <div class="terminal-body">
+                            <!-- User Message -->
+                            <div class="chat-bubble chat-bubble-user">
+                                <div class="chat-meta" style="color: #999;">
+                                    <i class="ph-bold ph-user"></i> Student #CS-2024
+                                </div>
+                                What is the deadline to submit the AI Hackathon registration and where do I attach the NOC?
+                            </div>
+                            <!-- AI Response -->
+                            <div class="chat-bubble chat-bubble-ai">
+                                <div class="chat-meta">
+                                    <i class="ph-bold ph-sparkle"></i> Campus AI Assistant
+                                </div>
+                                The deadline for **Annual Tech Hackathon 2026** is **August 25, 2026 at 11:59 PM**. 
+                                Submit the parent NOC at the Academic Block Dean's Office (Room 204).
+                                <div class="citation-chip">
+                                    <i class="ph-bold ph-file-text"></i> Notice #104: TechFest_Guidelines.pdf
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Strip -->
+        <section class="stats-section">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Multi-Tenant Isolation</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">&lt; 200ms</div>
+                        <div class="stat-label">Vector Retrieval Latency</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">768-Dim</div>
+                        <div class="stat-label">Gemini Dense Embeddings</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">0%</div>
+                        <div class="stat-label">RAG Source Hallucinations</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="section container" id="features">
+            <div class="section-header">
+                <div class="badge badge-purple" style="margin-bottom: var(--space-3);">Next-Gen Architecture</div>
+                <h2>Engineered for Precision & Speed</h2>
+                <p class="section-subtitle">
+                    Purpose-built vector intelligence and multi-tenancy safeguards ensure every student and coordinator gets exact, isolated information.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <!-- Feature 1 -->
+                <div class="spotlight-card">
+                    <i class="ph-bold ph-shield-check card-icon"></i>
+                    <h3 class="card-title">Strict Multi-Tenancy</h3>
+                    <p class="card-desc">
+                        Every college operates in a cryptographically isolated tenant space with dedicated payload filtering in Qdrant Vector Cloud.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="spotlight-card">
+                    <i class="ph-bold ph-brain card-icon"></i>
+                    <h3 class="card-title">Gemini Dense Vectors</h3>
+                    <p class="card-desc">
+                        Deep contextual search powered by 768-dimensional float embeddings using Gemini embedding models with smart chunking.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="spotlight-card">
+                    <i class="ph-bold ph-arrows-clockwise card-icon"></i>
+                    <h3 class="card-title">Real-Time Ingestion</h3>
+                    <p class="card-desc">
+                        When coordinators publish or edit a notice, vectors are automatically generated and synced with single-commit atomicity.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="spotlight-card">
+                    <i class="ph-bold ph-chat-centered-dots card-icon"></i>
+                    <h3 class="card-title">Verified Citations</h3>
+                    <p class="card-desc">
+                        Every answer comes with explicit reference cards linking to official PDF attachments, notice IDs, and publisher details.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="spotlight-card">
+                    <i class="ph-bold ph-hourglass-simple card-icon"></i>
+                    <h3 class="card-title">Automatic Expiry</h3>
+                    <p class="card-desc">
+                        Outdated circulars and expired deadlines are filtered out in real-time so students never receive stale guidelines.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="spotlight-card">
+                    <i class="ph-bold ph-users-three card-icon"></i>
+                    <h3 class="card-title">Multi-Role Governance</h3>
+                    <p class="card-desc">
+                        Three-tier security: College Admins verify faculty coordinators, and coordinators approve and manage student accounts.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="section container" id="how-it-works">
+            <div class="section-header">
+                <div class="badge badge-accent" style="margin-bottom: var(--space-3);">Step-by-Step Flow</div>
+                <h2>How Campus Guide Operates</h2>
+                <p class="section-subtitle">
+                    From notice upload to conversational student inquiry in milliseconds.
+                </p>
+            </div>
+
+            <div class="steps-container">
+                <!-- Step 1 -->
+                <div class="step-card">
+                    <span class="step-number">STEP 01</span>
+                    <i class="ph-bold ph-buildings" style="font-size: 2rem; color: var(--color-primary); margin-bottom: var(--space-3);"></i>
+                    <h3 class="step-title">College & Faculty Onboarding</h3>
+                    <p class="step-desc">
+                        The institution sets up its workspace. Verified faculty coordinators register to manage respective departments and academic streams.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step-card">
+                    <span class="step-number">STEP 02</span>
+                    <i class="ph-bold ph-cloud-arrow-up" style="font-size: 2rem; color: var(--color-primary); margin-bottom: var(--space-3);"></i>
+                    <h3 class="step-title">Knowledge Base Ingestion</h3>
+                    <p class="step-desc">
+                        Coordinators post circulars, exam schedules, and club updates. Our backend chunks and converts them into semantic vectors instantly.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="step-card">
+                    <span class="step-number">STEP 03</span>
+                    <i class="ph-bold ph-sparkle" style="font-size: 2rem; color: var(--color-accent); margin-bottom: var(--space-3);"></i>
+                    <h3 class="step-title">Instant Student RAG Search</h3>
+                    <p class="step-desc">
+                        Students ask natural language questions on mobile or desktop and receive immediate verified answers with direct links to official documents.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Scroll Animation / Canvas Demo Section -->
+        <section class="section container" id="architecture">
+            <div class="scroll-demo-wrapper">
+                <div class="scroll-demo-content">
+                    <span class="badge badge-purple" style="margin-bottom: var(--space-3);">Interactive Sequence</span>
+                    <h2>Cinematic Scroll Experience Ready</h2>
+                    <p style="color: var(--color-text-muted); margin-bottom: var(--space-5);">
+                        Integrated with GSAP ScrollTrigger canvas rendering. Seamlessly transitions between vector ingestion, embedding nodes, and neural retrieval.
+                    </p>
+                    <div style="padding: var(--space-6); border: 1px dashed var(--color-primary); background-color: #050505;">
+                        <i class="ph-bold ph-film-strip" style="font-size: 3rem; color: var(--color-primary); margin-bottom: var(--space-2);"></i>
+                        <p style="font-family: monospace; color: #fff; font-size: 0.9rem; margin-bottom: 0;">
+                            &lt;canvas id="scroll-animation-viewport" /&gt;
+                        </p>
+                        <p style="font-size: 0.8rem; color: var(--color-text-muted); margin-top: 6px;">
+                            Configured for 60fps frame-by-frame image sequence playback.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom CTA -->
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-box">
+                    <h2 style="margin-bottom: var(--space-3);">Ready to Modernize Your Campus?</h2>
+                    <p style="color: var(--color-text-secondary); margin-bottom: var(--space-6); max-width: 550px; margin-left: auto; margin-right: auto;">
+                        Join colleges and students deploying intelligent search and verified multi-tenant communication.
+                    </p>
+                    <div style="display: flex; justify-content: center; gap: var(--space-4); flex-wrap: wrap;">
+                        <a href="pages/register.html" class="btn btn-primary">
+                            Register Institution <i class="ph-bold ph-arrow-right"></i>
+                        </a>
+                        <a href="pages/login.html" class="btn btn-outline">
+                            Access Portal
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div>
+                <span style="font-weight: 700; color: #fff;">CampusGuide</span> &copy; 2026. All rights reserved.
+            </div>
+            <div>
+                Powered by <span style="color: var(--color-primary); font-weight: 600;">Gemini Embeddings</span> & <span style="color: var(--color-accent); font-weight: 600;">Qdrant Cloud</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP & ScrollTrigger CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Application Logic -->
+    <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/pages/home.js"></script>
+</body>
+</html>
+

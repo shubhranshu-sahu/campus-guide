@@ -1,0 +1,239 @@
+/* 
+ * GLOBAL DESIGN SYSTEM
+ * Theme: Dark, Electric Purple, Sharp Edges
+ */
+
+/* Import Google Fonts (Space Grotesk for sharp, modern look) */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Color Palette */
+    --color-bg-primary: #0a0a0a;
+    --color-bg-secondary: #141414;
+    --color-bg-tertiary: #1f1f1f;
+    
+    --color-primary: #8a2be2;      /* Electric Purple */
+    --color-primary-hover: #b200ff;
+    --color-accent: #00ffcc;       /* Cyan accent for contrast, optional */
+    
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #a0a0a0;
+    --color-text-muted: #666666;
+    
+    --color-border: #333333;
+    --color-border-focus: #8a2be2;
+    --color-error: #ff3366;
+    --color-success: #00cc66;
+
+    /* Typography */
+    --font-primary: 'Space Grotesk', sans-serif;
+    
+    /* Shapes & Borders (Strictly Sharp) */
+    --radius-none: 0px;
+    --border-thin: 1px solid var(--color-border);
+    --border-thick: 2px solid var(--color-border);
+    --border-accent: 2px solid var(--color-primary);
+
+    /* Spacing System */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-5: 2rem;
+    --space-6: 3rem;
+    --space-8: 4rem;
+    --space-12: 6rem;
+    
+    /* Layout */
+    --max-width: 1200px;
+}
+
+/* Reset & Base Styles */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Force Phosphor Icons to remain visible during hydration/GSAP */
+.ph, [class^="ph-"], [class*=" ph-"] {
+    opacity: 1 !important;
+}
+
+html {
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Fluid Typography for Headings */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-3);
+}
+
+h1 {
+    font-size: clamp(2.5rem, 5vw + 1rem, 4.5rem);
+    letter-spacing: -0.02em;
+}
+
+h2 {
+    font-size: clamp(2rem, 4vw + 1rem, 3rem);
+}
+
+h3 {
+    font-size: clamp(1.5rem, 3vw + 0.5rem, 2rem);
+}
+
+p {
+    margin-bottom: var(--space-3);
+    color: var(--color-text-secondary);
+}
+
+/* Layout Utilities */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-4);
+}
+
+
+a {
+    color: var(--color-primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--color-primary-hover);
+}
+
+/* Custom Cursor */
+.custom-cursor-dot,
+.custom-cursor-follower {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    border-radius: 0px;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.3s ease;
+}
+
+.custom-cursor-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--color-primary-hover);
+    box-shadow: 0 0 10px var(--color-primary-hover);
+}
+
+.custom-cursor-follower {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(138, 43, 226, 0.6);
+    background-color: rgba(138, 43, 226, 0.05);
+    transition: transform 0.15s ease-out, width 0.2s ease, height 0.2s ease, border-color 0.2s ease;
+}
+
+.custom-cursor-follower.active {
+    width: 52px;
+    height: 52px;
+    border-color: var(--color-accent);
+    background-color: rgba(0, 255, 204, 0.08);
+}
+
+/* Background Cyber Grid */
+.cyber-grid-bg {
+    background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+/* Tech Badges */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border: 1px solid var(--color-border);
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-secondary);
+}
+
+.badge-purple {
+    border-color: var(--color-primary);
+    background-color: rgba(138, 43, 226, 0.1);
+    color: #d896ff;
+}
+
+.badge-accent {
+    border-color: var(--color-accent);
+    background-color: rgba(0, 255, 204, 0.1);
+    color: var(--color-accent);
+}
+
+/* Glowing text */
+.glow-text {
+    text-shadow: 0 0 20px rgba(138, 43, 226, 0.6);
+}
+
+/* Toast Notification Styles */
+.toast-container {
+    position: fixed;
+    bottom: var(--space-5);
+    right: var(--space-5);
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-bg-secondary);
+    border: 2px solid var(--color-border);
+    color: var(--color-text-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.8);
+    transform: translateX(120%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast.show {
+    transform: translateX(0);
+}
+
+.toast-success {
+    border-color: var(--color-success);
+    background-color: rgba(0, 204, 102, 0.1);
+}
+
+.toast-error {
+    border-color: var(--color-error);
+    background-color: rgba(255, 51, 102, 0.1);
+}
+
