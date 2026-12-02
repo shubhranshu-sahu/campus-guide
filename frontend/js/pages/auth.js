@@ -1,5 +1,11 @@
-// auth.js - Authentication & Registration Controller
-import { CONFIG } from '../config.js';
+/**
+ * auth.js — Login & Registration Controller
+ * ==========================================
+ * Connects `login.html` and `register.html` to FastAPI endpoints using
+ * the centralized `apiFetch`, `showLoader`, `hideLoader`, and `showToast`
+ * utilities (with API base URL configured in `../config.js`).
+ */
+import { apiFetch, hideLoader, showLoader, showToast } from '../utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     initAuthAnimations();
@@ -10,12 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initRegisterForm();
 });
 
-/**
- * GSAP Entrance Animation
- */
 function initAuthAnimations() {
     if (typeof gsap === 'undefined') return;
-
     gsap.from('#auth-card', {
         opacity: 0,
         y: 25,
@@ -25,9 +27,6 @@ function initAuthAnimations() {
     });
 }
 
-/**
- * Password Visibility Toggle
- */
 function initPasswordToggle() {
     const toggleBtn = document.getElementById('toggle-password');
     const passwordInput = document.getElementById('login-password') || document.getElementById('reg-password');
@@ -42,45 +41,18 @@ function initPasswordToggle() {
     }
 }
 
-/**
- * Toast Notification System
- */
-export function showToast(message, type = 'success') {
-    const container = document.getElementById('toast-container');
-    if (!container) return;
-
-    const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
-    
-    const icon = type === 'success' ? 'ph-check-circle' : 'ph-warning-circle';
-    toast.innerHTML = `<i class="ph-bold ${icon}" style="font-size: 1.2rem;"></i> <span>${message}</span>`;
-
-    container.appendChild(toast);
-
-    setTimeout(() => toast.classList.add('show'), 10);
-
-    setTimeout(() => {
-        toast.classList.remove('show');
-        setTimeout(() => toast.remove(), 300);
-    }, 4000);
-}
-
-/**
- * Role Selection Flow (Cards -> Form) for both Login & Registration
- */
 function initRoleSelectionFlow() {
     const roleCards = document.querySelectorAll('.role-card');
     const selectionView = document.getElementById('role-selection-view');
     const formView = document.getElementById('registration-form-view') || document.getElementById('login-form-view');
     const backBtn = document.getElementById('back-to-roles-btn');
-    
+
     const isRegister = !!document.getElementById('register-role');
     const roleInput = isRegister ? document.getElementById('register-role') : document.getElementById('login-role');
     const formTitle = document.getElementById('form-role-title');
     const formSubtitle = document.getElementById('form-role-subtitle');
     const submitBtnSpan = document.querySelector(isRegister ? '#register-submit-btn span' : '#login-submit-btn span');
 
-    // Registration specific fields
     const fieldsPerson = document.getElementById('fields-person');
     const fieldsCollege = document.getElementById('fields-college');
     const fName = document.getElementById('reg-person-first-name');
@@ -92,12 +64,11 @@ function initRoleSelectionFlow() {
 
     if (!roleCards.length || !selectionView || !formView) return;
 
-    roleCards.forEach(card => {
+    roleCards.forEach((card) => {
         card.addEventListener('click', () => {
             const role = card.getAttribute('data-role');
             if (roleInput) roleInput.value = role;
 
-            // Update UI text for Register vs Login
             if (isRegister) {
                 if (role === 'student') {
                     formTitle.textContent = 'Create Student Account';
@@ -110,28 +81,24 @@ function initRoleSelectionFlow() {
                     submitBtnSpan.textContent = 'Register College';
                 }
 
-                // Toggle Field Containers
-                const isPerson = (role === 'student' || role === 'coordinator');
+                const isPerson = role === 'student' || role === 'coordinator';
                 if (fieldsPerson) fieldsPerson.style.display = isPerson ? 'block' : 'none';
                 if (fieldsCollege) fieldsCollege.style.display = !isPerson ? 'block' : 'none';
 
-                // Toggle Required constraints
                 if (fName) fName.required = isPerson;
                 if (lName) lName.required = isPerson;
                 if (pColCode) pColCode.required = isPerson;
-
                 if (cName) cName.required = !isPerson;
                 if (cCode) cCode.required = !isPerson;
                 if (cLoc) cLoc.required = !isPerson;
             } else {
-                // LOGIN PAGE
                 if (role === 'student') {
                     formTitle.textContent = 'Student Portal Login';
-                    if (formSubtitle) formSubtitle.textContent = 'Sign in with your registered student credentials';
+                    if (formSubtitle) formSubtitle.textContent = 'Sign in with your approved student credentials';
                     submitBtnSpan.textContent = 'Sign In as Student';
                 } else if (role === 'coordinator') {
                     formTitle.textContent = 'Faculty Coordinator Login';
-                    if (formSubtitle) formSubtitle.textContent = 'Sign in to manage college data & approvals';
+                    if (formSubtitle) formSubtitle.textContent = 'Sign in to manage student approvals & campus data';
                     submitBtnSpan.textContent = 'Sign In as Faculty';
                 } else if (role === 'college') {
                     formTitle.textContent = 'College Admin Login';
@@ -140,7 +107,6 @@ function initRoleSelectionFlow() {
                 }
             }
 
-            // View Transition
             selectionView.style.display = 'none';
             formView.style.display = 'block';
 
@@ -162,19 +128,12 @@ function initRoleSelectionFlow() {
     }
 }
 
-
-/**
- * Fetch and populate available College Codes from Backend API
- */
 async function loadCollegeCodes() {
     const select = document.getElementById('reg-person-college-code');
     if (!select) return;
 
     try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/college/public/codes`);
-        if (!response.ok) throw new Error('Failed to fetch colleges');
-
-        const colleges = await response.json();
+        const colleges = await apiFetch('/college/public/codes', { auth: false });
 
         if (!colleges || colleges.length === 0) {
             select.innerHTML = `<option value="" disabled selected>No active colleges found (Register a College first)</option>`;
@@ -183,9 +142,7 @@ async function loadCollegeCodes() {
 
         select.innerHTML = `
             <option value="" disabled selected>Choose your institution...</option>
-            ${colleges.map(col => `
-                <option value="${col.code}">${col.name} (Code: ${col.code})</option>
-            `).join('')}
+            ${colleges.map((col) => `<option value="${col.code}">${col.name} (Code: ${col.code})</option>`).join('')}
         `;
     } catch (error) {
         console.error('Error loading college codes:', error);
@@ -193,13 +150,9 @@ async function loadCollegeCodes() {
     }
 }
 
-/**
- * Login Handler
- */
 function initLoginForm() {
     const form = document.getElementById('login-form');
     const submitBtn = document.getElementById('login-submit-btn');
-
     if (!form || !submitBtn) return;
 
     form.addEventListener('submit', async (e) => {
@@ -214,81 +167,56 @@ function initLoginForm() {
             return;
         }
 
+        const originalHtml = submitBtn.innerHTML;
         submitBtn.disabled = true;
         submitBtn.innerHTML = `<span>Authenticating...</span> <i class="ph-bold ph-spinner ph-spin"></i>`;
-
-        let endpoint = '';
-        if (role === 'college') {
-            endpoint = `${CONFIG.API_BASE_URL}/auth/college/login`;
-        } else if (role === 'coordinator') {
-            endpoint = `${CONFIG.API_BASE_URL}/auth/coordinator/login`;
-        } else if (role === 'student') {
-            endpoint = `${CONFIG.API_BASE_URL}/auth/student/login`;
-        }
+        showLoader('Verifying credentials...');
 
         try {
-            const response = await fetch(endpoint, {
+            const data = await apiFetch(`/auth/${role}/login`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
+                auth: false,
+                body: { email, password }
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.detail || 'Login failed. Please check credentials.');
-            }
-
-            // Save Token & Session Info
             localStorage.setItem('auth_token', data.access_token);
             localStorage.setItem('token_type', data.token_type);
             localStorage.setItem('user_role', data.entity_type);
-            localStorage.setItem('user_id', data.entity_id);
+            localStorage.setItem('user_id', String(data.entity_id));
+            localStorage.setItem('college_id', String(data.college_id));
 
-            // Fetch User Profile via /auth/me
+            showLoader('Loading your portal...');
             try {
-                const profileRes = await fetch(`${CONFIG.API_BASE_URL}/auth/me`, {
-                    headers: {
-                        'Authorization': `Bearer ${data.access_token}`
-                    }
-                });
-                if (profileRes.ok) {
-                    const profileData = await profileRes.json();
-                    localStorage.setItem('user_profile', JSON.stringify(profileData));
-                }
+                const meData = await apiFetch('/auth/me', { redirectOnAuthError: false });
+                localStorage.setItem('user_profile', JSON.stringify(meData));
             } catch (err) {
-                console.warn('Could not fetch user profile details:', err);
+                console.warn('Could not pre-fetch profile:', err);
             }
 
-            showToast(`Login successful! Redirecting to portal...`, 'success');
+            showToast('Login successful! Redirecting...', 'success');
 
-            // Redirect based on role
+            const targetPage =
+                data.entity_type === 'college'
+                    ? 'dashboard-admin.html'
+                    : data.entity_type === 'coordinator'
+                        ? 'dashboard-coordinator.html'
+                        : 'dashboard-student.html';
+
             setTimeout(() => {
-                if (data.entity_type === 'college') {
-                    window.location.href = 'dashboard-admin.html';
-                } else if (data.entity_type === 'coordinator') {
-                    window.location.href = 'dashboard-coordinator.html';
-                } else {
-                    window.location.href = 'dashboard-student.html';
-                }
-            }, 1200);
-
+                window.location.href = targetPage;
+            }, 700);
         } catch (error) {
+            hideLoader();
             showToast(error.message, 'error');
             submitBtn.disabled = false;
-            submitBtn.innerHTML = `<span>Sign In to Portal</span> <i class="ph-bold ph-arrow-right"></i>`;
+            submitBtn.innerHTML = originalHtml;
         }
     });
 }
 
-/**
- * Registration Handler
- */
 function initRegisterForm() {
     const form = document.getElementById('register-form');
     const submitBtn = document.getElementById('register-submit-btn');
-    const submitBtnSpan = document.querySelector('#register-submit-btn span');
-
     if (!form || !submitBtn) return;
 
     form.addEventListener('submit', async (e) => {
@@ -297,7 +225,7 @@ function initRegisterForm() {
         const role = document.getElementById('register-role').value;
         const email = document.getElementById('reg-email').value.trim();
         const password = document.getElementById('reg-password').value;
-        const originalBtnText = submitBtnSpan ? submitBtnSpan.textContent : 'Submit';
+        const originalHtml = submitBtn.innerHTML;
 
         submitBtn.disabled = true;
         submitBtn.innerHTML = `<span>Submitting...</span> <i class="ph-bold ph-spinner ph-spin"></i>`;
@@ -310,30 +238,19 @@ function initRegisterForm() {
                 const firstName = document.getElementById('reg-person-first-name').value.trim();
                 const lastName = document.getElementById('reg-person-last-name').value.trim();
                 const fullName = `${firstName} ${lastName}`.trim();
-
                 const collegeCode = document.getElementById('reg-person-college-code').value;
 
                 if (!collegeCode) {
                     throw new Error('Please select a valid College Code from the dropdown.');
                 }
 
-                if (role === 'student') {
-                    endpoint = `${CONFIG.API_BASE_URL}/auth/student/register`;
-                    payload = {
-                        full_name: fullName,
-                        email,
-                        password,
-                        college_code: collegeCode
-                    };
-                } else {
-                    endpoint = `${CONFIG.API_BASE_URL}/auth/coordinator/register`;
-                    payload = {
-                        full_name: fullName,
-                        email,
-                        password,
-                        college_code: collegeCode
-                    };
-                }
+                endpoint = `/auth/${role}/register`;
+                payload = {
+                    full_name: fullName,
+                    email,
+                    password,
+                    college_code: collegeCode
+                };
             } else if (role === 'college') {
                 const name = document.getElementById('reg-college-name').value.trim();
                 const code = document.getElementById('reg-college-code-input').value.trim().toUpperCase();
@@ -344,38 +261,33 @@ function initRegisterForm() {
                     throw new Error('Please fill in College Name, College Code, and Location.');
                 }
 
-                endpoint = `${CONFIG.API_BASE_URL}/auth/college/register`;
-                payload = {
-                    name,
-                    code,
-                    email,
-                    password,
-                    location,
-                    description
-                };
+                endpoint = '/auth/college/register';
+                payload = { name, code, email, password, location, description };
+            } else {
+                throw new Error('Please select a role first.');
             }
 
-            const response = await fetch(endpoint, {
+            showLoader('Creating your account...');
+            await apiFetch(endpoint, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
+                auth: false,
+                body: payload
             });
 
-            const data = await response.json();
+            const successMsg =
+                role === 'college'
+                    ? 'College registered! Redirecting to login...'
+                    : 'Request submitted! Wait for approval, then sign in.';
 
-            if (!response.ok) {
-                throw new Error(data.detail || 'Registration failed. Please check your inputs.');
-            }
-
-            showToast('Registration successful! Redirecting to login...', 'success');
+            showToast(successMsg, 'success');
             setTimeout(() => {
                 window.location.href = 'login.html';
-            }, 1500);
-
+            }, 1400);
         } catch (error) {
+            hideLoader();
             showToast(error.message, 'error');
             submitBtn.disabled = false;
-            submitBtn.innerHTML = `<span>${originalBtnText}</span> <i class="ph-bold ph-arrow-right"></i>`;
+            submitBtn.innerHTML = originalHtml;
         }
     });
 }

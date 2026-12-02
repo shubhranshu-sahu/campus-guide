@@ -1,0 +1,26 @@
+# ==============================================================================
+#  Campus Guide Backend — Part 1 Dependencies (Core API + Async MySQL + JWT)
+# ==============================================================================
+#  Install inside your virtual environment:
+#      pip install -r requirements.txt
+#
+#  Notice: No Alembic (migrations) and no LangChain/Qdrant yet (Part 2).
+# ==============================================================================
+
+# --- Web Framework & Server ---
+fastapi==0.115.5                 # Modern async Python API framework
+uvicorn[standard]==0.32.1        # ASGI server that runs FastAPI (with --reload)
+
+# --- Database (Async SQLAlchemy 2.x + MySQL Driver) ---
+sqlalchemy[asyncio]==2.0.36      # Async ORM support
+aiomysql==0.2.0                  # Non-blocking async MySQL driver
+cryptography==43.0.3             # Required for MySQL 8 caching_sha2_password auth
+
+# --- Settings & Validation ---
+pydantic-settings==2.6.1         # Reads .env into typed Python config objects
+python-dotenv==1.0.1             # Ensures .env parsing works smoothly
+email-validator==2.2.0           # Enables Pydantic EmailStr validation
+
+# --- Authentication (Prepared for Step 3) ---
+PyJWT==2.10.1                    # Create and verify JSON Web Tokens
+bcrypt==4.2.1                    # Secure password hashing

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Coordinator Dashboard | Campus Guide</title>
+
+    <!-- Bootstrap 5 CSS (Modal Visibility Control) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS Design System -->
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="dashboard-page cyber-grid-bg">
+
+    <div class="toast-container" id="toast-container"></div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Action Loader Overlay -->
+    <div id="action-loader" aria-live="polite" aria-busy="true">
+        <div class="loader-ring"></div>
+        <div class="loader-label" id="loader-label">Loading coordinator portal...</div>
+    </div>
+
+    <!-- Rejection Reason Modal (Bootstrap 5) -->
+    <div class="modal fade" id="reject-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject / Revoke Student Admission</h5>
+                    <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 1rem;">
+                        Provide an optional reason for rejecting or revoking this student's admission.
+                    </p>
+                    <input type="hidden" id="reject-student-id" value="">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label" for="reject-reason-input">Rejection Reason (Optional)</label>
+                        <textarea id="reject-reason-input" class="form-input" rows="3"
+                            placeholder="e.g. Roll number unverified, missing document"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-reject btn-sm" id="confirm-reject-btn">Confirm Rejection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div>
+                <div class="sidebar-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                    <div>
+                        <a href="../index.html" class="sidebar-logo">
+                            <i class="ph-bold ph-graduation-cap logo-accent" style="font-size: 1.5rem;"></i>
+                            <span>Campus<span class="logo-accent">Guide</span></span>
+                        </a>
+                        <span class="sidebar-role-badge" id="coordinator-role-badge">FACULTY COORDINATOR</span>
+                    </div>
+                    <button type="button" class="mobile-sidebar-close" id="mobile-sidebar-close" aria-label="Close menu">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="dashboard-coordinator.html" class="nav-link active">
+                        <i class="ph-bold ph-squares-four"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="manage-students.html" class="nav-link">
+                        <i class="ph-bold ph-student"></i>
+                        <span>Manage Students</span>
+                    </a>
+                    <a href="#" class="nav-link" data-coming-soon="Data Entries page will be wired after Step 5 backend logic is built.">
+                        <i class="ph-bold ph-article"></i>
+                        <span>Data Entries (Soon)</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-summary">
+                    <div class="user-avatar" id="sidebar-user-avatar">F</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-coord-name">Loading...</div>
+                        <div class="user-meta" id="sidebar-coord-email">Faculty</div>
+                    </div>
+                </div>
+                <button type="button" class="logout-btn" id="logout-btn">
+                    <i class="ph-bold ph-sign-out"></i>
+                    <span>Log Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <div class="dashboard-topbar">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button type="button" class="mobile-toggle-btn" id="mobile-toggle-btn" aria-label="Open menu">
+                        <i class="ph-bold ph-list"></i>
+                    </button>
+                    <div class="dashboard-title-group">
+                        <h1 id="coord-heading">Faculty Coordinator Portal</h1>
+                        <p id="coord-status-sub">Verify student registrations and manage access for your college</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <a href="manage-students.html" class="btn btn-primary btn-sm">
+                        <i class="ph-bold ph-student"></i>
+                        <span>All Students</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Stats Overview Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Total Students</span>
+                        <i class="ph-bold ph-student stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="stat-total-students">--</div>
+                    <div class="stat-foot">
+                        <i class="ph-bold ph-info"></i> Registered student accounts
+                    </div>
+                </div>
+
+                <div class="stat-card" style="border-color: rgba(255, 170, 0, 0.4);">
+                    <div class="stat-header">
+                        <span class="stat-title" style="color: #ffcc00;">Pending Admissions</span>
+                        <i class="ph-bold ph-clock-counter-clockwise stat-icon" style="color: #ffcc00;"></i>
+                    </div>
+                    <div class="stat-value" id="stat-pending-students" style="color: #ffcc00;">--</div>
+                    <div class="stat-foot">
+                        <i class="ph-bold ph-warning-circle"></i> Requires verification
+                    </div>
+                </div>
+
+                <div class="stat-card" style="border-color: rgba(0, 204, 102, 0.4);">
+                    <div class="stat-header">
+                        <span class="stat-title" style="color: var(--color-success);">Admitted Students</span>
+                        <i class="ph-bold ph-check-circle stat-icon" style="color: var(--color-success);"></i>
+                    </div>
+                    <div class="stat-value" id="stat-approved-students" style="color: var(--color-success);">--</div>
+                    <div class="stat-foot">
+                        <i class="ph-bold ph-shield-check"></i> Approved portal access
+                    </div>
+                </div>
+
+                <div class="stat-card" style="border-color: rgba(255, 51, 102, 0.4);">
+                    <div class="stat-header">
+                        <span class="stat-title" style="color: var(--color-error);">Rejected / Revoked</span>
+                        <i class="ph-bold ph-x-circle stat-icon" style="color: var(--color-error);"></i>
+                    </div>
+                    <div class="stat-value" id="stat-rejected-students" style="color: var(--color-error);">--</div>
+                    <div class="stat-foot">
+                        <i class="ph-bold ph-prohibit"></i> Denied access
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Student Admissions Quick-Action Section -->
+            <div class="content-section">
+                <div class="section-header-bar">
+                    <h2 class="section-title">
+                        <i class="ph-bold ph-hourglass-high" style="color: #ffcc00;"></i>
+                        Pending Student Admission Requests
+                    </h2>
+                    <a href="manage-students.html" style="font-size: 0.8rem; font-weight: 700;">View Full Directory &rarr;</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Email Address</th>
+                                <th>Registration Date</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Quick Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pending-students-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">
+                                    Loading pending requests...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Student Directory Overview Section -->
+            <div class="content-section">
+                <div class="section-header-bar">
+                    <h2 class="section-title">
+                        <i class="ph-bold ph-student" style="color: var(--color-primary);"></i>
+                        Student Directory Overview
+                    </h2>
+                    <a href="manage-students.html" class="btn btn-ghost btn-sm">Manage All</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Student Name</th>
+                                <th>Email Address</th>
+                                <th>Status</th>
+                                <th>Registered On</th>
+                                <th>Notes / Reason</th>
+                                <th style="text-align: right;">Admission Control</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-students-summary-tbody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">
+                                    Loading student directory...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script type="module" src="../js/pages/dashboard-coordinator.js"></script>
+</body>
+
+</html>

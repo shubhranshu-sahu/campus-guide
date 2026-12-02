@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | Campus Guide</title>
+
+    <!-- CSS Design System -->
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="dashboard-page cyber-grid-bg">
+
+    <div class="toast-container" id="toast-container"></div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Action Loader Overlay -->
+    <div id="action-loader" aria-live="polite" aria-busy="true">
+        <div class="loader-ring"></div>
+        <div class="loader-label" id="loader-label">Loading student portal...</div>
+    </div>
+
+    <div class="dashboard-layout">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div>
+                <div class="sidebar-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                    <div>
+                        <a href="../index.html" class="sidebar-logo">
+                            <i class="ph-bold ph-graduation-cap logo-accent" style="font-size: 1.5rem;"></i>
+                            <span>Campus<span class="logo-accent">Guide</span></span>
+                        </a>
+                        <span class="sidebar-role-badge" id="student-college-badge">STUDENT PORTAL</span>
+                    </div>
+                    <button type="button" class="mobile-sidebar-close" id="mobile-sidebar-close" aria-label="Close menu">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="dashboard-student.html" class="nav-link active">
+                        <i class="ph-bold ph-squares-four"></i>
+                        <span>Overview</span>
+                    </a>
+                    <a href="#" class="nav-link" data-coming-soon="Campus AI Assistant launches in Part 2 (LangGraph + Qdrant).">
+                        <i class="ph-bold ph-robot"></i>
+                        <span>AI Campus Chat (Soon)</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-summary">
+                    <div class="user-avatar" id="sidebar-user-avatar">S</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-student-name">Loading...</div>
+                        <div class="user-meta" id="sidebar-student-email">Student</div>
+                    </div>
+                </div>
+                <button type="button" class="logout-btn" id="logout-btn">
+                    <i class="ph-bold ph-sign-out"></i>
+                    <span>Log Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <div class="dashboard-topbar">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button type="button" class="mobile-toggle-btn" id="mobile-toggle-btn" aria-label="Open menu">
+                        <i class="ph-bold ph-list"></i>
+                    </button>
+                    <div class="dashboard-title-group">
+                        <h1 id="student-heading">Student Portal</h1>
+                        <p id="student-subheading">Verified campus account &bull; AI Companion ready soon</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card" style="border-color: rgba(0, 204, 102, 0.4);">
+                    <div class="stat-header">
+                        <span class="stat-title" style="color: var(--color-success);">Admission Status</span>
+                        <i class="ph-bold ph-shield-check stat-icon" style="color: var(--color-success);"></i>
+                    </div>
+                    <div class="stat-value" id="student-status-val" style="color: var(--color-success); font-size: 1.65rem;">--</div>
+                    <div class="stat-foot" id="student-approved-date">
+                        <i class="ph-bold ph-calendar-check"></i> Verifying...
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-title">Institution Tenant</span>
+                        <i class="ph-bold ph-buildings stat-icon"></i>
+                    </div>
+                    <div class="stat-value" id="student-college-val" style="font-size: 1.65rem;">--</div>
+                    <div class="stat-foot">
+                        <i class="ph-bold ph-lock"></i> Isolated campus knowledge scope
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Upcoming Card -->
+            <div class="content-section">
+                <div class="section-header-bar">
+                    <h2 class="section-title">
+                        <i class="ph-bold ph-robot" style="color: var(--color-primary);"></i>
+                        Autonomous Campus AI Assistant (Part 2)
+                    </h2>
+                    <span class="badge badge-purple">Next Milestone</span>
+                </div>
+                <p style="margin-bottom: 1rem;">
+                    Your student account is authenticated and verified. Once the <code>data_entries</code> backend
+                    and LangGraph + Qdrant pipeline (<code>ai-service</code>) are built, you will be able to chat directly
+                    here for campus notices, event schedules, and verified official answers.
+                </p>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                    <span class="badge"><i class="ph-bold ph-check"></i> Multi-Tenant Isolated</span>
+                    <span class="badge"><i class="ph-bold ph-check"></i> JWT Secured</span>
+                    <span class="badge badge-accent"><i class="ph-bold ph-sparkle"></i> LangGraph RAG Ready</span>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script type="module" src="../js/pages/dashboard-student.js"></script>
+</body>
+
+</html>
