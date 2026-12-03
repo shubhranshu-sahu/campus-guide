@@ -86,9 +86,9 @@
                         <i class="ph-bold ph-users-three"></i>
                         <span>Manage Coordinators</span>
                     </a>
-                    <a href="#" class="nav-link" data-coming-soon="Data Entries module will be added in Step 5.">
+                    <a href="#campus-entries-section" class="nav-link">
                         <i class="ph-bold ph-article"></i>
-                        <span>Data Entries (Soon)</span>
+                        <span>Campus Entries</span>
                     </a>
                 </nav>
             </div>
@@ -165,14 +165,14 @@
                     </div>
                 </div>
 
-                <div class="stat-card" style="border-color: rgba(255, 51, 102, 0.4);">
+                <div class="stat-card">
                     <div class="stat-header">
-                        <span class="stat-title" style="color: var(--color-error);">Rejected / Revoked</span>
-                        <i class="ph-bold ph-x-circle stat-icon" style="color: var(--color-error);"></i>
+                        <span class="stat-title">Knowledge Entries</span>
+                        <i class="ph-bold ph-article stat-icon"></i>
                     </div>
-                    <div class="stat-value" id="stat-rejected-coordinators" style="color: var(--color-error);">--</div>
+                    <div class="stat-value" id="stat-total-entries">--</div>
                     <div class="stat-foot">
-                        <i class="ph-bold ph-prohibit"></i> Blocked accounts
+                        <i class="ph-bold ph-database"></i> Published campus notices
                     </div>
                 </div>
             </div>
@@ -235,6 +235,38 @@
                             <tr>
                                 <td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">
                                     Loading coordinator directory...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Campus Knowledge Entries Read-Only Overview -->
+            <div class="content-section" id="campus-entries-section">
+                <div class="section-header-bar">
+                    <h2 class="section-title">
+                        <i class="ph-bold ph-article" style="color: var(--color-primary);"></i>
+                        Campus Knowledge Entries (Read-Only)
+                    </h2>
+                    <span class="badge">Author Attributed</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Entry Title</th>
+                                <th>Category</th>
+                                <th>Author</th>
+                                <th>AI Indexing</th>
+                                <th>Posted</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-entries-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">
+                                    Loading campus entries...
                                 </td>
                             </tr>
                         </tbody>

@@ -162,3 +162,33 @@ async def get_current_student(
         )
 
     return student
+
+
+async def get_current_college_member(
+    payload: Annotated[dict, Depends(get_token_payload)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> tuple[College | Coordinator | Student, int, str]:
+    """
+    Shared guard for read endpoints accessible to ANY active/approved user of a
+    college (College Admin, Coordinator, or Student).
+
+    Returns:
+        `(entity, college_id, entity_type)` where `college_id` comes strictly from
+        the verified database record for tenant isolation.
+    """
+    entity_type = payload.get("type")
+
+    if entity_type == "college":
+        college = await get_current_college(payload=payload, db=db)
+        return college, college.id, "college"
+    if entity_type == "coordinator":
+        coordinator = await get_current_coordinator(payload=payload, db=db)
+        return coordinator, coordinator.college_id, "coordinator"
+    if entity_type == "student":
+        student = await get_current_student(payload=payload, db=db)
+        return student, student.college_id, "student"
+
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Access forbidden: Valid college member credentials required.",
+    )

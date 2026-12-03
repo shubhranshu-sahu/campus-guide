@@ -115,7 +115,10 @@ export function initPortalChrome() {
  * Wrapper around fetch() that prepends `CONFIG.API_BASE_URL`, attaches JWT when
  * `auth: true`, parses JSON errors cleanly, and handles 401/403 session loss.
  */
-export async function apiFetch(path, { method = 'GET', body = null, auth = true, redirectOnAuthError = true } = {}) {
+export async function apiFetch(
+    path,
+    { method = 'GET', body = null, auth = true, redirectOnAuthError = true, redirectOnForbidden = false } = {}
+) {
     const headers = {};
     if (body !== null) {
         headers['Content-Type'] = 'application/json';
@@ -141,7 +144,12 @@ export async function apiFetch(path, { method = 'GET', body = null, auth = true,
     }
 
     if (!response.ok) {
-        if (auth && redirectOnAuthError && (response.status === 401 || response.status === 403)) {
+        const shouldLogout =
+            auth &&
+            redirectOnAuthError &&
+            (response.status === 401 || (redirectOnForbidden && response.status === 403));
+
+        if (shouldLogout) {
             localStorage.clear();
             showToast((data && data.detail) || 'Session expired. Please sign in again.', 'error');
             setTimeout(() => {

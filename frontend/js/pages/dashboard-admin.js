@@ -47,7 +47,7 @@ function initComingSoonLinks() {
 async function loadInitialWorkspace() {
     showLoader('Loading college workspace...');
     try {
-        await Promise.all([loadCollegeProfile(), fetchCoordinators()]);
+        await Promise.all([loadCollegeProfile(), fetchCoordinators(), fetchCampusEntries()]);
     } finally {
         hideLoader();
     }
@@ -55,7 +55,7 @@ async function loadInitialWorkspace() {
 
 async function loadCollegeProfile() {
     try {
-        const college = await apiFetch('/college/me');
+        const college = await apiFetch('/college/me', { redirectOnForbidden: true });
 
         const nameEl = document.getElementById('sidebar-college-name');
         const locMetaEl = document.getElementById('sidebar-college-location');
@@ -78,11 +78,55 @@ async function loadCollegeProfile() {
 
 async function fetchCoordinators() {
     try {
-        allCoordinatorsList = await apiFetch('/college/coordinators');
+        allCoordinatorsList = await apiFetch('/college/coordinators', { redirectOnForbidden: true });
         updateStatsAndTables();
     } catch (error) {
         console.error('Error loading coordinators:', error);
         showToast(error.message, 'error');
+    }
+}
+
+async function fetchCampusEntries() {
+    try {
+        const entries = await apiFetch('/entries');
+        const entriesStat = document.getElementById('stat-total-entries');
+        if (entriesStat) entriesStat.textContent = String(entries.length);
+
+        const tbody = document.getElementById('admin-entries-tbody');
+        if (!tbody) return;
+
+        if (!entries.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">
+                        No campus knowledge entries have been published by your coordinators yet.
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = entries
+            .slice(0, 8)
+            .map((entry) => {
+                const author = entry.author_name ? escapeHtml(entry.author_name) : 'Former Faculty';
+                const vectorBadge = entry.is_vectorized
+                    ? `<span class="badge badge-accent"><i class="ph-bold ph-sparkle"></i> Vectorized</span>`
+                    : `<span class="badge badge-purple"><i class="ph-bold ph-clock"></i> Pending RAG</span>`;
+
+                return `
+                    <tr>
+                        <td style="font-weight: 700;">${escapeHtml(entry.title)}</td>
+                        <td><span style="text-transform: uppercase; font-size: 0.75rem; font-weight: 700; color: var(--color-primary);">${escapeHtml(entry.category)}</span></td>
+                        <td>${author}</td>
+                        <td>${vectorBadge}</td>
+                        <td style="color: var(--color-text-muted);">${formatDate(entry.created_at)}</td>
+                    </tr>
+                `;
+            })
+            .join('');
+    } catch (error) {
+        console.error('Error loading campus entries:', error);
     }
 }
 

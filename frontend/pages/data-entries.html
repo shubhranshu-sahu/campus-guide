@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Data Entries | Campus Guide Portal</title>
+
+    <!-- Bootstrap 5 CSS (Modal Visibility & Layout Helpers) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- CSS Design System -->
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+
+<body class="dashboard-page cyber-grid-bg">
+
+    <div class="toast-container" id="toast-container"></div>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Action Loader Overlay -->
+    <div id="action-loader" aria-live="polite" aria-busy="true">
+        <div class="loader-ring"></div>
+        <div class="loader-label" id="loader-label">Loading knowledge entries...</div>
+    </div>
+
+    <!-- Data Entry Modal (Bootstrap 5: View / Add / Edit) -->
+    <div class="modal fade" id="entry-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-entry-title">Add Data Entry</h5>
+                    <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <!-- VIEW MODE DISPLAY -->
+                    <div id="modal-view-container" style="display: none;">
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;" id="view-badges"></div>
+
+                        <div style="background-color: #141414; border: 1px solid var(--color-border); padding: 1.25rem; font-size: 0.95rem; line-height: 1.65; margin-bottom: 1.25rem; max-height: 320px; overflow-y: auto; white-space: pre-wrap;"
+                            id="view-content-text"></div>
+
+                        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem; color: var(--color-text-muted);">
+                            <div id="view-attachment-link"></div>
+                            <div id="view-dates" style="text-align: right;"></div>
+                        </div>
+
+                        <div class="modal-footer" style="padding-left: 0; padding-right: 0; padding-bottom: 0; margin-top: 1.5rem;">
+                            <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+
+                    <!-- ADD / EDIT FORM MODE -->
+                    <form id="data-entry-form" style="display: block;">
+                        <input type="hidden" id="entry-mode" value="add">
+                        <input type="hidden" id="entry-id-input" value="">
+
+                        <div class="form-group">
+                            <label class="form-label" for="entry-title-input">Entry Title *</label>
+                            <div class="input-wrapper">
+                                <i class="ph-bold ph-article input-icon"></i>
+                                <input type="text" id="entry-title-input" class="form-input"
+                                    placeholder="e.g. End Semester Examination Time Table" required minlength="3" maxlength="255">
+                            </div>
+                        </div>
+
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label class="form-label" for="entry-category-select">Category *</label>
+                                <div class="input-wrapper">
+                                    <i class="ph-bold ph-tag input-icon"></i>
+                                    <select id="entry-category-select" class="form-input" required style="appearance: none; cursor: pointer;">
+                                        <option value="general">General</option>
+                                        <option value="notice">Notice</option>
+                                        <option value="event">Event</option>
+                                        <option value="announcement">Announcement</option>
+                                    </select>
+                                    <i class="ph-bold ph-caret-down" style="position: absolute; right: var(--space-3); color: var(--color-text-muted); pointer-events: none;"></i>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="entry-expiry-input">Expiry Date (Optional)</label>
+                                <div class="input-wrapper">
+                                    <i class="ph-bold ph-calendar input-icon"></i>
+                                    <input type="date" id="entry-expiry-input" class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="entry-tags-input">Keyword Tags (Comma-separated)</label>
+                            <div class="input-wrapper">
+                                <i class="ph-bold ph-hash input-icon"></i>
+                                <input type="text" id="entry-tags-input" class="form-input" placeholder="e.g. exam, semester-4, timetable, cse">
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 4px;">
+                                Tags help students filter notices and help the RAG AI retrieve accurate results.
+                            </span>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="entry-url-input">Attachment / Document URL (Optional)</label>
+                            <div class="input-wrapper">
+                                <i class="ph-bold ph-link input-icon"></i>
+                                <input type="url" id="entry-url-input" class="form-input" placeholder="https://example.com/circular.pdf">
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="entry-content-input">Full Content / Details *</label>
+                            <textarea id="entry-content-input" class="form-input" rows="5"
+                                placeholder="Enter detailed notice, schedule, venue, or announcement..." required minlength="5"
+                                style="resize: vertical; padding: 0.75rem;"></textarea>
+                            <span style="font-size: 0.75rem; color: var(--color-text-muted); margin-top: 4px;">
+                                Stored in MySQL with your author ID and queued for Qdrant vector indexing in Part 2.
+                            </span>
+                        </div>
+
+                        <div class="modal-footer" style="padding-left: 0; padding-right: 0; padding-bottom: 0; margin-top: 1.5rem;">
+                            <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary btn-sm" id="save-entry-submit-btn">
+                                <span>Save &amp; Publish</span>
+                                <i class="ph-bold ph-arrow-right"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal (Bootstrap 5) -->
+    <div class="modal fade" id="delete-entry-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete Knowledge Entry</h5>
+                    <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p style="font-size: 0.9rem; color: var(--color-text-secondary); margin-bottom: 0.5rem;">
+                        Are you sure you want to permanently delete this entry?
+                    </p>
+                    <p id="delete-entry-name" style="font-weight: 700; color: #fff; margin-bottom: 0;"></p>
+                    <input type="hidden" id="delete-entry-id" value="">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-reject btn-sm" id="confirm-delete-entry-btn">
+                        <i class="ph-bold ph-trash"></i> Delete Entry
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Layout -->
+    <div class="dashboard-layout">
+
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div>
+                <div class="sidebar-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+                    <div>
+                        <a href="../index.html" class="sidebar-logo">
+                            <i class="ph-bold ph-graduation-cap logo-accent" style="font-size: 1.5rem;"></i>
+                            <span>Campus<span class="logo-accent">Guide</span></span>
+                        </a>
+                        <span class="sidebar-role-badge" id="coordinator-role-badge">FACULTY COORDINATOR</span>
+                    </div>
+                    <button type="button" class="mobile-sidebar-close" id="mobile-sidebar-close" aria-label="Close menu">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <a href="dashboard-coordinator.html" class="nav-link">
+                        <i class="ph-bold ph-squares-four"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="manage-students.html" class="nav-link">
+                        <i class="ph-bold ph-student"></i>
+                        <span>Manage Students</span>
+                    </a>
+                    <a href="data-entries.html" class="nav-link active">
+                        <i class="ph-bold ph-article"></i>
+                        <span>Data Entries</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-summary">
+                    <div class="user-avatar" id="sidebar-user-avatar">F</div>
+                    <div class="user-info">
+                        <div class="user-name" id="sidebar-coord-name">Loading...</div>
+                        <div class="user-meta" id="sidebar-coord-email">Faculty</div>
+                    </div>
+                </div>
+                <button type="button" class="logout-btn" id="logout-btn">
+                    <i class="ph-bold ph-sign-out"></i>
+                    <span>Log Out</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <div class="dashboard-topbar">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <button type="button" class="mobile-toggle-btn" id="mobile-toggle-btn" aria-label="Open menu">
+                        <i class="ph-bold ph-list"></i>
+                    </button>
+                    <div class="dashboard-title-group">
+                        <h1>Campus Knowledge Base &amp; Data Entries</h1>
+                        <p>Publish notices, events, and circulars &bull; Only an entry's author can edit or delete it</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="open-create-modal-btn">
+                        <i class="ph-bold ph-plus"></i>
+                        <span>Add New Entry</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-section">
+                <div class="section-header-bar">
+                    <div class="filter-tabs" style="flex-wrap: wrap;">
+                        <button type="button" class="tab-btn active" data-category="all">All Categories</button>
+                        <button type="button" class="tab-btn" data-category="notice">Notices</button>
+                        <button type="button" class="tab-btn" data-category="event">Events</button>
+                        <button type="button" class="tab-btn" data-category="announcement">Announcements</button>
+                        <button type="button" class="tab-btn" data-category="general">General</button>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                        <button type="button" class="tab-btn" id="mine-only-toggle" aria-pressed="false">
+                            <i class="ph-bold ph-user"></i> My Entries Only
+                        </button>
+
+                        <div style="min-width: 220px; flex: 1; max-width: 300px;" class="input-wrapper">
+                            <i class="ph-bold ph-magnifying-glass input-icon"></i>
+                            <input type="text" id="entry-search-input" class="form-input"
+                                placeholder="Search title, content, tags, author..."
+                                style="padding-top: 0.5rem; padding-bottom: 0.5rem;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Entry Title</th>
+                                <th>Category</th>
+                                <th>Author</th>
+                                <th>Tags</th>
+                                <th>AI Indexing</th>
+                                <th>Posted</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="entries-table-tbody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--color-text-muted); padding: 2.5rem;">
+                                    Loading knowledge entries...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script type="module" src="../js/pages/dashboard-coordinator.js"></script>
+</body>
+
+</html>

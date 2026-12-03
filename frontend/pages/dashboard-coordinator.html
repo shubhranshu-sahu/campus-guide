@@ -58,6 +58,35 @@
         </div>
     </div>
 
+    <!-- View Entry Modal (Bootstrap 5 - Quick Preview on Dashboard) -->
+    <div class="modal fade" id="entry-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-entry-title">Knowledge Entry</h5>
+                    <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="modal-view-container">
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;" id="view-badges"></div>
+                        <div style="background-color: #141414; border: 1px solid var(--color-border); padding: 1.25rem; font-size: 0.95rem; line-height: 1.65; margin-bottom: 1.25rem; max-height: 320px; overflow-y: auto; white-space: pre-wrap;"
+                            id="view-content-text"></div>
+                        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.82rem; color: var(--color-text-muted);">
+                            <div id="view-attachment-link"></div>
+                            <div id="view-dates" style="text-align: right;"></div>
+                        </div>
+                        <div class="modal-footer" style="padding-left: 0; padding-right: 0; padding-bottom: 0; margin-top: 1.5rem;">
+                            <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                    <form id="data-entry-form" style="display: none;"></form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Dashboard Layout -->
     <div class="dashboard-layout">
 
@@ -86,9 +115,9 @@
                         <i class="ph-bold ph-student"></i>
                         <span>Manage Students</span>
                     </a>
-                    <a href="#" class="nav-link" data-coming-soon="Data Entries page will be wired after Step 5 backend logic is built.">
+                    <a href="data-entries.html" class="nav-link">
                         <i class="ph-bold ph-article"></i>
-                        <span>Data Entries (Soon)</span>
+                        <span>Data Entries</span>
                     </a>
                 </nav>
             </div>
@@ -123,9 +152,9 @@
                 </div>
 
                 <div class="topbar-actions">
-                    <a href="manage-students.html" class="btn btn-primary btn-sm">
-                        <i class="ph-bold ph-student"></i>
-                        <span>All Students</span>
+                    <a href="data-entries.html" class="btn btn-primary btn-sm">
+                        <i class="ph-bold ph-plus"></i>
+                        <span>Manage Data Entries</span>
                     </a>
                 </div>
             </div>
@@ -165,14 +194,14 @@
                     </div>
                 </div>
 
-                <div class="stat-card" style="border-color: rgba(255, 51, 102, 0.4);">
+                <div class="stat-card">
                     <div class="stat-header">
-                        <span class="stat-title" style="color: var(--color-error);">Rejected / Revoked</span>
-                        <i class="ph-bold ph-x-circle stat-icon" style="color: var(--color-error);"></i>
+                        <span class="stat-title">Knowledge Entries</span>
+                        <i class="ph-bold ph-article stat-icon"></i>
                     </div>
-                    <div class="stat-value" id="stat-rejected-students" style="color: var(--color-error);">--</div>
+                    <div class="stat-value" id="stat-total-entries">--</div>
                     <div class="stat-foot">
-                        <i class="ph-bold ph-prohibit"></i> Denied access
+                        <i class="ph-bold ph-database"></i> Campus notices &amp; events
                     </div>
                 </div>
             </div>
@@ -235,6 +264,39 @@
                             <tr>
                                 <td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">
                                     Loading student directory...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Knowledge Entries Section -->
+            <div class="content-section">
+                <div class="section-header-bar">
+                    <h2 class="section-title">
+                        <i class="ph-bold ph-article" style="color: var(--color-primary);"></i>
+                        Recent Knowledge Base Entries
+                    </h2>
+                    <a href="data-entries.html" class="btn btn-ghost btn-sm">Manage All Entries</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Author</th>
+                                <th>AI Indexing</th>
+                                <th>Posted</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-entries-tbody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">
+                                    Loading recent entries...
                                 </td>
                             </tr>
                         </tbody>

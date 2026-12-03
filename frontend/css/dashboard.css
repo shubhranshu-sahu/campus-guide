@@ -656,5 +656,18 @@ body { font-family: var(--font-primary) !important; }
 }
 .input-wrapper .form-input { padding-left: 2.5rem; }
 
+/* Two-Column Modal Form Grid */
+.form-row-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 576px) {
+    .form-row-2col {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Strip Bootstrap link decoration resets from sidebar */
 a, a:hover { text-decoration: none; }

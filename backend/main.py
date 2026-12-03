@@ -102,12 +102,9 @@ async def health_check():
 
 
 # ── 5. API Routers ───────────────────────────────────────────────────────────
-from app.routers import auth, colleges, coordinators
+from app.routers import auth, colleges, coordinators, data_entries
 
 app.include_router(auth.router)
 app.include_router(colleges.router)
 app.include_router(coordinators.router)
-
-# Step 5 will add:
-# from app.routers import data_entries
-# app.include_router(data_entries.router)
+app.include_router(data_entries.router)

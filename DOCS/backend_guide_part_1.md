@@ -1,180 +1,246 @@
-# ⚙️ Campus Guide — Backend Architecture & Starter Guide (Part 1: Core API)
+# ⚙️ Campus Guide — Backend & Frontend Architecture Guide (Part 1: Core Platform)
 
-> **Goal of Part 1:** Build a clean, modular, working **FastAPI + MySQL + JWT** backend *before* touching Qdrant, embeddings, or LangGraph agents.  
-> **Why?** Once authentication, roles, and `data_entries` CRUD work end-to-end with your frontend, plugging in the AI engine (`ai-service/`) in Part 2 becomes effortless—and you'll never confuse a database/CORS bug with an AI bug.
-
----
-
-## 1. Should You Build the Core Backend Before the AI Part?
-
-**Yes — 100%.** Here is why this order is ideal when building and learning step by step:
-
-1. **Clear Separation of Concerns:** Your web app infrastructure (login, permissions, MySQL storage) is completely independent from your AI logic (chunking, embeddings, vector search, LangGraph agents).
-2. **MySQL Is the Source of Truth:** Your AI Vector DB (Qdrant/Chroma) will index rows from `data_entries`. Having the `data_entries` API working first gives you real data to embed in Part 2.
-3. **Easier Debugging:** Testing JWT auth, CORS headers, and frontend `fetch()` calls first ensures your plumbing works before adding LLM latency and vector sync.
-4. **Parallel Frontend Progress:** While Part 1 backend is running, you can build and verify all the non-AI frontend pages (`dashboard-admin.html`, `dashboard-coordinator.html`, `manage-students.html`, `data-entries.html`).
+> **Goal of Part 1:** Build a clean, modular, working **FastAPI + Async MySQL + JWT** core backend and responsive portal frontend *before* touching Qdrant, embeddings, or LangGraph agents.  
+> **Why?** Authentication, multi-tenant role approvals, author-owned `data_entries` CRUD, and frontend dashboards now work end-to-end—so Part 2 (`backend/ai-service/`) can plug directly into verified data and permissions.
 
 ---
 
-## 2. Modular Folder Structure
+## 1. Why Build the Core Platform Before the AI Part?
 
-Notice how **`ai-service/`** lives right inside `backend/` as an empty placeholder for Part 2. Everything else handles core FastAPI, ORM, Auth, and Business Logic.
+1. **Clear Separation of Concerns:** Web app plumbing (login, role approvals, MySQL storage) stays completely isolated from AI pipelines (chunking, embeddings, Qdrant search, LangGraph agents).
+2. **MySQL Is the Source of Truth:** Your AI Vector DB in Part 2 will index rows from `data_entries`. Having `data_entries` CRUD working with `created_by` author attribution gives your AI real, credible, multi-tenant data to index.
+3. **Easier Debugging:** Verifying JWT auth, CORS headers, MySQL async queries, and `fetch()` calls first ensures you never confuse a database/CORS bug with an LLM/RAG bug.
+4. **Full End-to-End Flow First:** Every user role (`College`, `Coordinator`, `Student`) already has working APIs and responsive UI pages before Part 2 begins.
+
+---
+
+## 2. Implemented Project Structure
+
+Notice how **`backend/ai-service/`** remains a clean placeholder for Part 2 while all Part 1 backend and frontend layers are complete and connected:
 
 ```text
 campus-guide/
-├── .env                          # Secrets (DB URL, JWT secret, CORS) — NEVER commit
+├── .env                          # Local secrets (DB creds, JWT secret, CORS) — gitignored
+├── .env.example                  # Safe template for environment variables
 ├── .gitignore
 ├── README.md
 ├── DOCS/
-│   ├── DATABASE_DESIGN.md
-│   └── backend_guide_part_1.md
-├── frontend/
-│   └── ...
+│   ├── DATABASE_DESIGN.md        # MySQL tables, SQL creation scripts & column docs
+│   └── backend_guide_part_1.md   # This complete Part 1 architecture & code guide
+│
+├── frontend/                     # Responsive Dark Cyber UI (Zero bundler/npm needed)
+│   ├── index.html                # Landing page with GSAP animations
+│   ├── css/
+│   │   ├── global.css            # Design tokens, cyber grid, toasts, `#action-loader`
+│   │   ├── components.css        # Sharp 0px buttons, inputs, cards
+│   │   ├── layout.css            # Landing navbar, hero, footer
+│   │   ├── home.css              # Landing page sections & animations
+│   │   ├── auth.css              # Role cards, login/register forms
+│   │   └── dashboard.css         # Sidebar, stats grid, tables, Bootstrap modal theme & mobile layout
+│   ├── js/
+│   │   ├── config.js             # SINGLE place for `API_BASE_URL` (local vs deployed)
+│   │   ├── utils.js              # Shared `apiFetch`, `showLoader`/`hideLoader`, `showToast`, mobile drawer
+│   │   ├── main.js               # Global landing interactions & cursor follower
+│   │   └── pages/
+│   │       ├── home.js           # Landing page GSAP animations
+│   │       ├── auth.js           # Role-switching Login & Register controller
+│   │       ├── dashboard-admin.js        # College Admin portal & coordinator approvals
+│   │       ├── dashboard-coordinator.js  # Coordinator portal, student approvals & DataEntry CRUD
+│   │       └── dashboard-student.js      # Student portal verification & Part 2 placeholder
+│   └── pages/
+│       ├── login.html
+│       ├── register.html
+│       ├── dashboard-admin.html
+│       ├── manage-coordinators.html
+│       ├── dashboard-coordinator.html
+│       ├── manage-students.html
+│       ├── data-entries.html
+│       └── dashboard-student.html
 │
 └── backend/
-    ├── main.py                   # App entry point: FastAPI init, CORS, DB startup, mount routers
-    ├── requirements.txt          # Minimal Part 1 dependencies
+    ├── main.py                   # FastAPI entry point, lifespan DB ping, CORS, router mounting
+    ├── requirements.txt          # Lean Part 1 dependencies (no Alembic, no AI deps yet)
     │
-    ├── ai-service/               # 🚧 EMPTY FOR NOW (Reserved for Part 2: LangChain, LangGraph, Qdrant)
+    ├── ai-service/               # 🚧 EMPTY PLACEHOLDER (Reserved for Part 2: LangChain, LangGraph, Qdrant)
+    │   └── .gitkeep
     │
     └── app/
         ├── __init__.py
-        ├── config.py             # Reads .env settings using Pydantic BaseSettings
-        ├── database.py           # MySQL engine, session factory, Base, get_db() dependency
+        ├── config.py             # Typed `.env` loader (`Settings`) + safe `ASYNC_DATABASE_URL`
+        ├── database.py           # Async SQLAlchemy engine, `AsyncSessionLocal`, `get_db()`, `check_db_connection()`
         │
-        ├── core/                 # Cross-cutting infrastructure (used across the whole app)
+        ├── core/                 # Cross-cutting security & request guards
         │   ├── __init__.py
-        │   ├── security.py       # Password hashing (bcrypt) & JWT token create/decode
-        │   └── dependencies.py   # FastAPI Depends(): verify JWT & enforce role permissions
+        │   ├── security.py       # `bcrypt` password hashing + HS256 JWT encode/decode (`PyJWT`)
+        │   └── dependencies.py   # `get_current_college`, `get_current_coordinator`, `get_current_student`, `get_current_college_member`
         │
-        ├── models/               # SQLAlchemy ORM classes (1-to-1 match with your 4 MySQL tables)
+        ├── models/               # SQLAlchemy 2.x Async ORM models (mapped 1-to-1 to MySQL)
+        │   ├── __init__.py       # Central model registry (ensures all mappers & relationships resolve)
+        │   ├── base.py           # `Base` (DeclarativeBase) + `TimestampMixin`
+        │   ├── enums.py          # `ApprovalStatus`, `EntryCategory`, `enum_values()` helper
+        │   ├── college.py        # `College` -> `colleges`
+        │   ├── coordinator.py    # `Coordinator` -> `coordinators`
+        │   ├── student.py        # `Student` -> `students`
+        │   └── data_entry.py     # `DataEntry` -> `data_entries`
+        │
+        ├── schemas/              # Pydantic v2 input validation & safe API output contracts
         │   ├── __init__.py
-        │   ├── enums.py          # ApprovalStatus, EntryCategory Python Enums
-        │   ├── college.py        # College model  -> `colleges`
-        │   ├── coordinator.py    # Coordinator model -> `coordinators`
-        │   ├── student.py        # Student model  -> `students`
-        │   └── data_entry.py     # DataEntry model -> `data_entries`
+        │   ├── auth.py           # `LoginRequest`, `TokenResponse`, `ApprovalActionRequest`
+        │   ├── college.py        # `CollegeRegisterRequest`, `CollegePublicOut`, `CollegeOut`
+        │   ├── coordinator.py    # `CoordinatorRegisterRequest`, `CoordinatorOut`
+        │   ├── student.py        # `StudentRegisterRequest`, `StudentOut`
+        │   └── data_entry.py     # `DataEntryCreate`, `DataEntryUpdate`, `DataEntryOut` (with `author_name`/`author_email`)
         │
-        ├── schemas/              # Pydantic models (API request validation & response shaping)
+        ├── services/             # Business logic, tenant isolation & DB queries
         │   ├── __init__.py
-        │   ├── auth.py           # Register/Login payloads, TokenResponse, CurrentUser
-        │   ├── college.py        # CollegePublic, CollegeProfile, etc.
-        │   ├── coordinator.py    # CoordinatorOut, RejectionRequest
-        │   ├── student.py        # StudentOut, RejectionRequest
-        │   └── data_entry.py     # DataEntryCreate, DataEntryUpdate, DataEntryOut
+        │   ├── approval_helper.py    # Shared tenant-scoped listing & ownership checks
+        │   ├── auth_service.py       # Register, login, approval checks, `/auth/me` profile resolver
+        │   ├── college_service.py    # Public discovery + approve/reject coordinators
+        │   ├── coordinator_service.py# Approve/reject students (sets `admitted_by_id`)
+        │   └── data_entry_service.py # Entries CRUD + author-only edit/delete + Part 2 AI sync hooks
         │
-        ├── services/             # Business logic & SQL queries (NO HTTP/FastAPI status codes here)
-        │   ├── __init__.py
-        │   ├── auth_service.py
-        │   ├── college_service.py
-        │   ├── coordinator_service.py
-        │   └── data_entry_service.py
-        │
-        └── routers/              # HTTP route handlers ONLY (thin layer calling services)
+        └── routers/              # Thin HTTP endpoints delegating to services
             ├── __init__.py
-            ├── auth.py           # /auth/{role}/register, /auth/{role}/login, /auth/me
-            ├── colleges.py       # /college/public/codes, /college/me, /college/coordinators/...
-            ├── coordinators.py   # /coordinator/students/...
-            └── data_entries.py   # /entries CRUD
+            ├── auth.py           # `/auth/...`
+            ├── colleges.py       # `/college/...`
+            ├── coordinators.py   # `/coordinator/...`
+            └── data_entries.py   # `/entries/...`
 ```
 
 ---
 
-## 3. Why We Split It Into These Layers (And How a Request Flows)
+## 3. Request Lifecycle & Layered Architecture
 
-When the frontend sends a request (e.g., *"Create a new notice"*), it travels cleanly through 4 layers:
+When the browser calls a protected endpoint (e.g., `PATCH /entries/5`), the request moves through 4 clean layers:
 
 ```text
-Frontend (fetch + JWT)
+Browser (`apiFetch` in utils.js + Bearer JWT)
    │
    ▼
-[ 1. Router ]        → Checks URL, HTTP method, validates JSON via Pydantic Schema
-   │                   Calls `Depends()` from core/dependencies.py to verify JWT & Role
+[ 1. Router (`routers/data_entries.py`) ]
+   │  • Validates URL, HTTP method, and JSON body via Pydantic (`DataEntryUpdate`)
+   │  • Runs `Depends(get_current_coordinator)` -> verifies JWT + DB `status == 'approved'`
    ▼
-[ 2. Service ]       → Enforces business rules (e.g. "Does this entry belong to user's college_id?")
-   │                   (Later in Part 2: also notifies `ai-service/` to embed the text!)
+[ 2. Service (`services/data_entry_service.py`) ]
+   │  • Enforces `entry.college_id == coordinator.college_id` (tenant isolation)
+   │  • Enforces `entry.created_by == coordinator.id` (author-only edit/delete)
+   │  • Resets `is_vectorized = False` (ready for Part 2 re-indexing)
    ▼
-[ 3. ORM Model ]     → Translates Python objects into MySQL SQL via SQLAlchemy
-   │
+[ 3. ORM (`models/data_entry.py`) + `get_db()` ]
+   │  • Service calls `await db.flush()` & `await db.refresh()`
+   │  • `get_db()` performs a single atomic `commit()` at request end (or `rollback()` on error)
    ▼
-[ 4. MySQL DB ]      → Stores/fetches rows from `colleges`, `coordinators`, `students`, `data_entries`
+[ 4. MySQL (`campus_guide`) ]
 ```
 
-### Why Not Put Everything in One File or Directly in Routers?
+---
 
-| Folder / File | Why We Do It This Way |
-| :--- | :--- |
-| **`main.py`** | Single starting point. Configures CORS middleware (so your frontend on another port/domain isn't blocked), connects routers, and exposes `/health` to verify the server + DB are alive. |
-| **`app/config.py`** | Keeps credentials (`DATABASE_URL`, `JWT_SECRET_KEY`, `CORS_ORIGINS`) out of your code and loads them safely from `.env` with type validation. If a required variable is missing, the app tells you immediately on startup. |
-| **`app/database.py`** | Centralizes the SQLAlchemy connection pool (`pool_pre_ping=True` prevents stale MySQL connection errors) and provides `get_db()`, which automatically opens a DB session per request, commits on success, rolls back on error, and closes cleanly. **No Alembic needed:** since you already created the 4 MySQL tables (or use `Base.metadata.create_all`), ORM models simply map directly onto them. |
-| **`app/models/` (ORM)** | Represents how data is **stored in MySQL**. Contains internal columns like `password_hash` and SQL relationships (`college.coordinators`). Keeps each table in its own small file so nothing gets messy. |
-| **`app/schemas/` (Pydantic)** | Represents how data looks **on the API**. Separates *DB structure* from *API structure* — for example, `UserOut` omits `password_hash` so sensitive hashes can never accidentally leak in a JSON response, while `RegisterIn` enforces valid email format and password length before touching the DB. |
-| **`app/core/security.py`** | Isolates cryptography in one place: hashing passwords (`bcrypt`) and signing/verifying **JWT tokens**. Keeps security logic out of business logic. |
-| **`app/core/dependencies.py`** | Uses FastAPI's `Depends()` to act as a **security guard** before a route runs. It reads `Authorization: Bearer <token>`, decodes the JWT, verifies the user's `role` and `status == 'approved'`, and passes the authenticated user directly into the route. |
-| **`app/services/`** | Holds the **actual business rules** (e.g., checking college code exists during registration, checking a coordinator belongs to the right `college_id` before approving a student, or checking `created_by == coordinator.id` before editing a notice). Keeping this out of `routers/` makes it reusable—for instance, `ai-service/` can call service helpers later without going through HTTP! |
-| **`app/routers/`** | Keeps HTTP routing tiny and readable: define the URL path, attach auth `Depends()`, pass validated schema to the service, and return the response. |
-| **`backend/ai-service/`** | Keeping it as a separate empty directory forces clean boundaries. When Part 2 starts, all LangChain, LangGraph, embedding, and Qdrant code lives inside `ai-service/` instead of polluting your core CRUD/auth code. |
+## 4. Detailed Breakdown of Implemented Backend Design Decisions
+
+### A. Configuration & Async Database (`app/config.py`, `app/database.py`, `main.py`)
+- **Path-safe `.env` resolution:** `config.py` resolves `<project-root>/.env` using `Path(__file__).resolve().parent.parent.parent / ".env"` so running `uvicorn main:app --reload` works regardless of working directory.
+- **Safe URL encoding:** `ASYNC_DATABASE_URL` uses `urllib.parse.quote_plus()` on `DB_USER` and `DB_PASSWORD` so special characters (`@`, `#`, `/`) never break the SQLAlchemy connection string.
+- **Async pool settings (`database.py`):**
+  - `pool_pre_ping=True` runs a lightweight ping before reusing idle pooled connections (prevents *"MySQL server has gone away"*).
+  - `pool_recycle=1800` refreshes connections older than 30 minutes.
+  - `expire_on_commit=False` **is critical for async SQLAlchemy**—without it, accessing attributes like `entry.id` after commit triggers an implicit synchronous lazy load and crashes with `MissingGreenlet`.
+- **Transaction ownership:** Services call `await db.flush()` instead of `await db.commit()` so `get_db()` owns one clean commit/rollback boundary per HTTP request.
+- **Startup & health check (`main.py`):** `lifespan` runs `check_db_connection()` (`SELECT 1`) on boot and disposes the pool cleanly on shutdown. `GET /health` returns HTTP `200` if MySQL responds or `503` if unreachable.
+
+### B. ORM Models & Async Relationship Strategy (`app/models/`)
+- **No Alembic:** ORM classes map directly onto your 4 MySQL tables created from `DOCS/DATABASE_DESIGN.md`.
+- **Lowercase MySQL `ENUM` mapping (`models/enums.py`):** SQLAlchemy defaults to enum member *names* (`'PENDING'`), whereas MySQL defines lowercase *values* (`'pending'`). `enum_values()` inside `SAEnum(..., values_callable=enum_values)` ensures SQLAlchemy always reads/writes `'pending'`, `'approved'`, `'rejected'`, and `'event'`, `'notice'`, `'announcement'`, `'general'`.
+- **Query optimization (`lazy="selectin"` vs `lazy="raise"`):**
+  - Single-parent links [`Coordinator.college`](../backend/app/models/coordinator.py) and [`Student.college`](../backend/app/models/student.py) use `lazy="selectin"` so auth guards can check `member.college.is_active` safely in async (1 tiny parent query).
+  - Collection lists (`College.coordinators`, `College.students`, `College.data_entries`, etc.) use `lazy="raise"` so loading a College or Coordinator **never** accidentally loads thousands of child rows. Whenever a query needs related data (like loading the author for `DataEntry`), the service explicitly opts in with `.options(selectinload(DataEntry.coordinator))`.
+- **Central registry (`models/__init__.py`):** Imports all 4 models so string relationships (`relationship("Coordinator", ...)`) always resolve regardless of which single model another module imports first.
+
+### C. JWT Authentication & Live DB Guards (`app/core/`)
+- **Password hashing (`security.py`):** `bcrypt` with per-user salts; `password_hash` is never present in any Pydantic output schema.
+- **JWT payload (`security.py`):** Stores `sub` (entity ID as string), `type` (`"college" | "coordinator" | "student"`), `college_id` (always verified server-side), `iat`, and `exp`.
+- **Four reusable FastAPI guards (`dependencies.py`):**
+  1. `get_current_college` — Requires `type == "college"` and `college.is_active == True`.
+  2. `get_current_coordinator` — Requires `type == "coordinator"`, active parent college, and `status == 'approved'`.
+  3. `get_current_student` — Requires `type == "student"`, active parent college, and `status == 'approved'`.
+  4. `get_current_college_member` — Allows **any** active/approved `college`, `coordinator`, or `student` to read scoped resources (used by `GET /entries` and `GET /entries/{id}`), returning `(entity, college_id, entity_type)`.
+- **Immediate revocation:** Because every guard loads the live row from MySQL on each request, rejecting/revoking a coordinator or student blocks their existing JWT immediately with `403 Forbidden`.
+
+### D. Author Accountability & Data Entries (`data_entry_service.py`, `routers/data_entries.py`)
+- **Author tracking:** `POST /entries` sets `created_by = current_coordinator.id` and `college_id = current_coordinator.college_id` from the verified JWT/DB entity (never trusted from the client).
+- **Author fields in API (`DataEntryOut`):** Every entry returns `created_by`, `author_name`, and `author_email` (loaded via `selectinload(DataEntry.coordinator)`), giving full accountability in the UI and ready-to-use metadata for Qdrant payloads in Part 2.
+- **Strict author-only edits & deletes:** `_get_modifiable_entry()` verifies both `entry.college_id == coordinator.college_id` **and** `entry.created_by == coordinator.id`—returning `403 Forbidden` if another coordinator tries to edit or delete someone else's entry.
+- **Tag & date normalization (`schemas/data_entry.py`):** Tags are trimmed, lowercased, and deduplicated; ISO `expiry_date` strings from the browser are normalized to naive UTC for MySQL `DATETIME`; attachment URLs must begin with `http://` or `https://`.
+- **Part 2 vector sync readiness:** New entries start with `is_vectorized = False`, and any `PATCH` update resets `is_vectorized = False` so Part 2 (`ai-service/`) knows which entries need embedding or re-embedding in Qdrant.
 
 ---
 
-## 4. Key Architectural Decisions for Part 1
+## 5. Complete Part 1 API Reference
 
-### A. How JWT Auth Works Across 3 Roles
-Because `colleges`, `coordinators`, and `students` live in 3 separate tables, an ID like `id = 1` could exist in all three!  
-To avoid ambiguity, every JWT payload should store **three key claims**:
-- `sub`: The user's `id` (as a string)
-- `role`: `"college"` | `"coordinator"` | `"student"`
-- `college_id`: The tenant `id` they belong to
-
-**Why this is huge:** Every protected route reads `college_id` directly from the verified JWT—**never** from the request body or URL query string. A malicious user cannot pretend to be from another college.
-
-### B. Approval Enforcement on Login
-- **College:** Can log in immediately after registering (if `is_active == True`).
-- **Coordinator:** Can only receive a JWT if `status == 'approved'`. Otherwise return `403 Forbidden` with a clear message (`"Pending approval by your college admin"` or `"Rejected: <reason>"`).
-- **Student:** Can only receive a JWT if `status == 'approved'`. Otherwise return `403 Forbidden`.
-
-### C. Sync vs Async SQLAlchemy? (Your Choice)
-- **Async (`aiomysql` + `create_async_engine`):** High concurrency, matches FastAPI's `async def` natively, and works smoothly when Part 2 awaits slow LLM/embedding API calls. Just remember `expire_on_commit=False` on the session maker.
-- **Sync (`pymysql` + `create_engine`):** Slightly simpler to read and debug while learning (no `await db.execute(...)` everywhere; FastAPI automatically runs `def` routes in a threadpool).  
-Pick whichever feels cleaner to write—the folder structure stays identical either way.
-
-### D. API Endpoints Expected by Your Existing Frontend
-Remember that [`frontend/js/pages/auth.js`](../frontend/js/pages/auth.js) is already copied into your repo and calls these exact paths:
-- `GET /college/public/codes` → Returns active `[{ name, code }]` for the registration dropdown.
-- `POST /auth/college/register`, `POST /auth/coordinator/register`, `POST /auth/student/register`
-- `POST /auth/college/login`, `POST /auth/coordinator/login`, `POST /auth/student/login` → Returns `{ access_token, token_type, entity_type, entity_id }`.
-- `GET /auth/me` → Returns the logged-in user's profile from the Bearer token.
-
-Matching those routes (or deliberately updating `auth.js` if you rename them) lets you test your backend with your real `login.html` and `register.html` right away!
+| Area | Method & Path | Access Rule | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Health** | `GET /health` | Public | Verifies FastAPI + async MySQL `SELECT 1` |
+| **Auth** | `POST /auth/college/register` | Public | Register a new college tenant |
+| **Auth** | `POST /auth/college/login` | Public | Issue JWT for active college admin |
+| **Auth** | `POST /auth/coordinator/register` | Public | Register coordinator under `college_code` (`pending`) |
+| **Auth** | `POST /auth/coordinator/login` | Public | Issue JWT only if coordinator is `approved` |
+| **Auth** | `POST /auth/student/register` | Public | Register student under `college_code` (`pending`) |
+| **Auth** | `POST /auth/student/login` | Public | Issue JWT only if student is `approved` |
+| **Auth** | `GET /auth/me` | Any valid JWT | Returns `{ entity_type, profile }` |
+| **College** | `GET /college/public/codes` | Public | Active college list (`id`, `name`, `code`, `location`) for signup |
+| **College** | `GET /college/public/search?q=` | Public | Search active colleges by name or code |
+| **College** | `GET /college/me` | College Admin | Current college profile |
+| **College** | `GET /college/coordinators?status=` | College Admin | List coordinators (optional `pending`/`approved`/`rejected`) |
+| **College** | `PATCH /college/coordinators/{id}/approve` | College Admin | Approve or re-approve coordinator |
+| **College** | `PATCH /college/coordinators/{id}/reject` | College Admin | Reject or revoke coordinator (optional `rejection_reason`) |
+| **Coordinator** | `GET /coordinator/me` | Approved Coordinator | Current coordinator profile |
+| **Coordinator** | `GET /coordinator/students?status=` | Approved Coordinator | List students in coordinator's college |
+| **Coordinator** | `PATCH /coordinator/students/{id}/approve` | Approved Coordinator | Admit student and record `admitted_by_id` |
+| **Coordinator** | `PATCH /coordinator/students/{id}/reject` | Approved Coordinator | Reject or revoke student admission |
+| **Entries** | `GET /entries` | Any College Member | List college entries (`?category=`, `?mine_only=`, `?search=`, `?include_expired=`) |
+| **Entries** | `GET /entries/{entry_id}` | Any College Member | View single entry with author metadata |
+| **Entries** | `POST /entries` | Approved Coordinator | Publish new knowledge entry (`201 Created`) |
+| **Entries** | `PATCH /entries/{entry_id}` | **Author Coordinator Only** | Update own entry & reset `is_vectorized = False` |
+| **Entries** | `DELETE /entries/{entry_id}` | **Author Coordinator Only** | Delete own entry (`204 No Content`) |
 
 ---
 
-## 5. Minimal Dependencies for Part 1 (`requirements.txt`)
+## 6. Frontend Architecture & UX Patterns (`frontend/`)
 
-Notice how lean Part 1 is—**no LangChain, no Qdrant, no Alembic yet**:
-
-- `fastapi` + `uvicorn[standard]` — Web framework & ASGI server
-- `sqlalchemy` + `aiomysql` (or `pymysql`) + `cryptography` — ORM & MySQL driver (`cryptography` is required by MySQL 8 caching_sha2_password auth)
-- `pydantic-settings` + `pydantic[email]` — `.env` config & `EmailStr` validation
-- `passlib[bcrypt]` (or `bcrypt` directly) — Secure password hashing
-- `python-jose[cryptography]` (or `pyjwt`) — Creating & verifying JWT tokens
-
----
-
-## 6. Recommended Step-by-Step Build Order
-
-Build and test **one small slice at a time** using FastAPI's built-in Swagger UI (`http://localhost:8000/docs`):
-
-1. **Step 1 — Boot & DB Ping:** Create `.env`, `config.py`, `database.py`, `main.py` (with CORS + `GET /health` running `SELECT 1` on MySQL).
-2. **Step 2 — ORM Models:** Create `enums.py` and the 4 models (`college.py`, `coordinator.py`, `student.py`, `data_entry.py`) matching `DOCS/DATABASE_DESIGN.md`.
-3. **Step 3 — Auth & JWT:** Build `security.py`, `dependencies.py`, `schemas/auth.py`, `services/auth_service.py`, `routers/auth.py`, plus `GET /college/public/codes`. Test registering and logging in via `frontend/pages/register.html` and `login.html`.
-4. **Step 4 — College & Coordinator Management:** Build `colleges.py` (list/approve/reject coordinators) and `coordinators.py` (list/approve/reject students). Build the matching admin/coordinator dashboard pages alongside them.
-5. **Step 5 — Knowledge Base (`data_entries`):** Build `data_entries.py` (create, list by college, edit, delete). Leave `is_vectorized = False` by default with a comment `# Part 2: trigger ai-service vector sync here`.
+1. **Single URL Config for Deployment:**
+   - [`frontend/js/config.js`](../frontend/js/config.js) exports `CONFIG.API_BASE_URL`. When deploying FastAPI, you only edit that one line.
+2. **Centralized Fetch & Session Handling (`frontend/js/utils.js`):**
+   - `apiFetch()` automatically attaches `Authorization: Bearer <token>`, parses FastAPI `{ detail }` errors, and distinguishes `401` (expired JWT → clear `localStorage` & redirect to login) from action-level `403`s (e.g., trying to edit another coordinator's entry shows a toast without logging you out, while `redirectOnForbidden: true` on `/me` routes cleanly exits revoked accounts).
+3. **Full-Screen Action Loader (`#action-loader`):**
+   - Defined globally in [`frontend/css/global.css`](../frontend/css/global.css) and used via `showLoader(label)` / `hideLoader()` across login, registration, initial workspace fetches, approvals, rejections, entry saves, and deletes.
+4. **Role Portals & Author-Lock UI:**
+   - **College Admin** ([`dashboard-admin.html`](../frontend/pages/dashboard-admin.html), [`manage-coordinators.html`](../frontend/pages/manage-coordinators.html)): Stats cards, coordinator approval/rejection modals, filter tabs, search, and read-only campus knowledge overview showing authors.
+   - **Faculty Coordinator** ([`dashboard-coordinator.html`](../frontend/pages/dashboard-coordinator.html), [`manage-students.html`](../frontend/pages/manage-students.html), [`data-entries.html`](../frontend/pages/data-entries.html)): Student admission management + Data Entries modal (View / Add / Edit + Bootstrap Delete confirmation), `"My Entries Only"` filter, `"You"` author badge, and `"Author Only"` lock badge on entries created by other coordinators.
+   - **Student** ([`dashboard-student.html`](../frontend/pages/dashboard-student.html)): Displays verified admission status and Part 2 AI Chat placeholder.
+5. **Mobile & Laptop Responsiveness:**
+   - Collapsible mobile sidebar drawer with `#sidebar-backdrop` and close button (`< 992px`), wrapping topbars/filter tabs, single-column stat cards (`< 480px`), horizontally scrollable tables, and responsive 2-column-to-1-column modal forms (`< 576px`).
 
 ---
 
-## 7. Preview: How Part 2 (`ai-service/`) Plugs In Later
+## 7. Running Part 1 Locally
 
-Once Part 1 works end-to-end, you will populate `backend/ai-service/` without rewriting any auth, roles, or MySQL tables:
-- **Ingestion hook:** `data_entry_service.py` calls `ai-service` on create/update/delete to chunk text, generate embeddings, sync Qdrant (`college_id` in payload), and flip `is_vectorized = True`.
-- **Agent Chat endpoint:** A new `/chat` router passes the student's question + their JWT `college_id` into `ai-service` (LangGraph agent with retrieval, grading, tools, and memory).
+1. **Start Backend (from `campus-guide/backend/`):**
+   ```powershell
+   & "D:\Codes\PROJECTS\campus guide proj\myenv\Scripts\uvicorn.exe" main:app --reload
+   ```
+   - Swagger UI: `http://127.0.0.1:8000/docs`
+   - Health Check: `http://127.0.0.1:8000/health`
+
+2. **Start Frontend (from `campus-guide/frontend/`):**
+   Serve statically (e.g., VS Code Live Server on port `5500`, or Python static server):
+   ```powershell
+   python -m http.server 5500
+   ```
+   Then open `http://127.0.0.1:5500/index.html`.
+
+---
+
+## 8. Next: Part 2 Preview (`backend/ai-service/`)
+
+With Part 1 complete, Part 2 plugs into `backend/ai-service/` without rewriting any auth, roles, or MySQL schemas:
+- **Vector Ingestion Hook:** `data_entry_service.py` triggers chunking + Gemini embeddings + Qdrant upsert/delete (carrying `college_id`, `created_by`, `author_name`, `category`, `expiry_date` in payload) and flips `is_vectorized = True`.
+- **LangGraph Campus Agent & Student Chat UI:** Powers [`dashboard-student.html`](../frontend/pages/dashboard-student.html) with intent routing, tenant-filtered RAG retrieval, date awareness, and verified notice citations.
