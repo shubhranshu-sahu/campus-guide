@@ -3,11 +3,9 @@
  * ===========================================
  * Automatically uses localhost during local dev, and `PRODUCTION_API_URL`
  * when served from Vercel (`https://campus--guide.vercel.app`).
- *
- * Replace `PRODUCTION_API_URL` with your Render backend URL once deployed!
  */
 const LOCAL_API_URL = 'http://localhost:8000';
-const PRODUCTION_API_URL = 'https://YOUR-RENDER-SERVICE.onrender.com';
+const PRODUCTION_API_URL = 'https://campus-guide-i2fr.onrender.com';
 
 const isLocalHost =
     typeof window !== 'undefined' &&
