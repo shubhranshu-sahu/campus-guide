@@ -40,17 +40,20 @@ from app.config import settings
 # ── 1. Async Engine (Connection Pool) ────────────────────────────────────────
 # - echo=settings.DEBUG: Logs generated SQL to the terminal during local dev
 #   so you can literally watch what SQLAlchemy executes on MySQL.
-# - pool_pre_ping=True: Sends a tiny `SELECT 1` before reusing an idle pooled
-#   connection, preventing "MySQL server has gone away" errors after idle gaps.
-# - pool_recycle=1800: Refreshes connections older than 30 minutes cleanly.
+# - pool_pre_ping=False: Avoids an `aiomysql` + SQLAlchemy version mismatch on
+#   `AsyncAdapt_aiomysql_connection.ping()` missing `reconnect` on pooled reuse.
+# - pool_recycle=300: Proactively refreshes connections older than 5 minutes
+#   so hosted MySQL servers (e.g. AlwaysData) never drop idle connections.
 # - connect_args: Enables TLS automatically when `DB_SSL=True` for cloud MySQL.
 _connect_args = {"ssl": ssl.create_default_context()} if settings.DB_SSL else {}
 
 engine = create_async_engine(
     settings.ASYNC_DATABASE_URL,
     echo=settings.DEBUG,
-    pool_pre_ping=True,
-    pool_recycle=1800,
+    pool_pre_ping=False,
+    pool_recycle=300,
+    pool_size=5,
+    max_overflow=5,
     connect_args=_connect_args,
 )
 

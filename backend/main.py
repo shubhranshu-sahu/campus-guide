@@ -16,13 +16,17 @@ WHAT THIS FILE DOES:
     5. Registers modular routers (added incrementally in Steps 3-5).
 """
 
+import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database import check_db_connection, engine
+
+logger = logging.getLogger("uvicorn.error")
 
 # Importing models ensures SQLAlchemy registers all 4 tables in `Base.metadata`
 # right at startup (useful for verification and future tools).
@@ -77,6 +81,21 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    """
+    Catches unexpected 500 errors *inside* CORSMiddleware so browsers receive a
+    proper JSON error with `Access-Control-Allow-Origin` instead of a fake CORS error.
+    """
+    logger.exception("Unhandled error on %s %s: %s", request.method, request.url.path, exc)
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "detail": str(exc) if settings.DEBUG else "Internal server error",
+        },
+    )
 
 
 # ── 4. Root & Health Endpoints ───────────────────────────────────────────────
