@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     DB_USER: str = "root"
     DB_PASSWORD: str = "1234"
     DB_NAME: str = "campus_guide"
+    DB_SSL: bool = False         # Set True on Render if hosted MySQL requires TLS/SSL
 
     # ── JWT Security (Used in Step 3) ────────────────────────────────────────
     SECRET_KEY: str = "change-me-in-env"
@@ -48,7 +49,11 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
     # ── CORS (Allowed Browser Origins) ───────────────────────────────────────
-    CORS_ORIGINS: str = "http://localhost:5500,http://127.0.0.1:5500"
+    CORS_ORIGINS: str = (
+        "http://localhost:5500,"
+        "http://127.0.0.1:5500,"
+        "https://campus--guide.vercel.app"
+    )
 
     # Tell pydantic-settings where the .env file is and to ignore extra keys
     # (for example, AI keys added later in .env won't break Part 1).
@@ -78,8 +83,15 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        """Splits comma-separated `CORS_ORIGINS` string into a clean Python list."""
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        """
+        Splits comma-separated `CORS_ORIGINS` string into a clean Python list.
+        Strips trailing slashes because browser `Origin` headers never include them.
+        """
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.CORS_ORIGINS.split(",")
+            if origin.strip()
+        ]
 
 
 @lru_cache

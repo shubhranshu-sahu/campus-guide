@@ -79,11 +79,23 @@ app.add_middleware(
 )
 
 
-# ── 4. Health & Database Ping Endpoint ───────────────────────────────────────
-@app.get("/health", tags=["Health"])
+# ── 4. Root & Health Endpoints ───────────────────────────────────────────────
+@app.api_route("/", methods=["GET", "HEAD"], tags=["Health"])
+async def root():
+    """Root landing check (supports GET & HEAD for Render/uptime monitors)."""
+    return {
+        "status": "ok",
+        "app": settings.APP_NAME,
+        "environment": settings.ENVIRONMENT,
+        "health": "/health",
+    }
+
+
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["Health"])
 async def health_check():
     """
     Verifies both the FastAPI server and the async MySQL database connection.
+    Supports both GET and HEAD requests (used by Render & UptimeRobot probes).
     """
     try:
         await check_db_connection()

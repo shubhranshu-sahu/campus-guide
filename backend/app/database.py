@@ -24,6 +24,7 @@ HOW TO USE IN A ROUTER (Steps 3-5):
         return result.scalars().all()
 """
 
+import ssl
 from collections.abc import AsyncGenerator
 
 from sqlalchemy import text
@@ -42,11 +43,15 @@ from app.config import settings
 # - pool_pre_ping=True: Sends a tiny `SELECT 1` before reusing an idle pooled
 #   connection, preventing "MySQL server has gone away" errors after idle gaps.
 # - pool_recycle=1800: Refreshes connections older than 30 minutes cleanly.
+# - connect_args: Enables TLS automatically when `DB_SSL=True` for cloud MySQL.
+_connect_args = {"ssl": ssl.create_default_context()} if settings.DB_SSL else {}
+
 engine = create_async_engine(
     settings.ASYNC_DATABASE_URL,
     echo=settings.DEBUG,
     pool_pre_ping=True,
     pool_recycle=1800,
+    connect_args=_connect_args,
 )
 
 
